@@ -1,0 +1,148 @@
+package com.jjstudy.app.domain.model
+
+enum class MathTopic(
+    val id: String,
+    val title: String,
+    val shortTitle: String,
+    val emoji: String
+) {
+    ADDITION_2_PLUS_1(
+        id = "addition_2_plus_1",
+        title = "덧셈/뺄셈",
+        shortTitle = "덧셈/뺄셈",
+        emoji = "➕➖"
+    ),
+    MULTIPLICATION_TABLE(
+        id = "multiplication_table",
+        title = "구구단 외우기",
+        shortTitle = "구구단",
+        emoji = "✖️"
+    );
+
+    companion object {
+        fun fromId(id: String): MathTopic =
+            entries.firstOrNull { it.id == id } ?: ADDITION_2_PLUS_1
+    }
+}
+
+enum class AddSubOperation(val label: String) {
+    ADD_ONLY("덧셈만"),
+    SUB_ONLY("뺄셈만"),
+    MIXED("덧셈+뺄셈")
+}
+
+enum class QuestionOrder(val label: String) {
+    SEQUENTIAL("순서대로"),
+    RANDOM("랜덤"),
+    REVERSE("역순")
+}
+
+enum class CarryOption(val label: String) {
+    ALL("모두"),
+    NO_CARRY("받아올림/내림 없음"),
+    CARRY_ONLY("받아올림/내림만")
+}
+
+enum class WrongAnswerMode(val label: String, val description: String) {
+    SHAKE_AND_RETRY(
+        label = "다시 입력하기",
+        description = "틀리면 화면이 흔들리고 맞출 때까지 다시 풀어요"
+    ),
+    SKIP_TO_NEXT(
+        label = "다음 문제로 넘어가기",
+        description = "틀려도 바로 다음 문제로 넘어가요"
+    )
+}
+
+data class QuizSettings(
+    val totalQuestions: Int = 10,
+    val wrongAnswerMode: WrongAnswerMode = WrongAnswerMode.SHAKE_AND_RETRY,
+    /** 0이면 제한 없음. 양수면 초 단위 문항별 제한시간(제한시간 내 정답 시 코인·콤보 획득). */
+    val questionTimeLimitSeconds: Int = 0,
+    val soundEnabled: Boolean = true,
+    // 구구단 전용 설정
+    val selectedTables: Set<Int> = (2..9).toSet(),
+    val multiplicationOrder: QuestionOrder = QuestionOrder.RANDOM,
+    // 덧셈/뺄셈 전용 설정 (항상 랜덤 출제)
+    val addSubOperation: AddSubOperation = AddSubOperation.ADD_ONLY,
+    val additionLeftDigits: Int = 2,
+    val additionRightDigits: Int = 1,
+    val additionCarryOption: CarryOption = CarryOption.ALL
+) {
+    fun normalized(): QuizSettings = copy(
+        totalQuestions = totalQuestions.coerceAtLeast(MIN_QUESTIONS),
+        questionTimeLimitSeconds = questionTimeLimitSeconds.coerceAtLeast(0),
+        selectedTables = selectedTables.filter { it in 2..9 }.toSet().ifEmpty { setOf(2) },
+        additionLeftDigits = additionLeftDigits.coerceIn(1, 4),
+        additionRightDigits = additionRightDigits.coerceIn(1, 4)
+    )
+
+    fun summaryFor(topic: MathTopic): String {
+        val norm = normalized()
+        val timeText = if (norm.questionTimeLimitSeconds > 0) {
+            " · 제한 ${norm.questionTimeLimitSeconds}초"
+        } else {
+            ""
+        }
+        return when (topic) {
+            MathTopic.MULTIPLICATION_TABLE -> {
+                val sorted = norm.selectedTables.sorted()
+                val tablesText = if (sorted.size == 8) {
+                    "2~9단"
+                } else if (sorted.size <= 3) {
+                    sorted.joinToString(",") { "${it}단" }
+                } else {
+                    "${sorted.first()}~${sorted.last()}단(${sorted.size}개)"
+                }
+                "$tablesText · ${norm.multiplicationOrder.label} · ${norm.totalQuestions}문항$timeText"
+            }
+
+            MathTopic.ADDITION_2_PLUS_1 -> {
+                val digitLabel = "${digitKorean(norm.additionLeftDigits)}/${digitKorean(norm.additionRightDigits)}"
+                "${norm.addSubOperation.label} · $digitLabel · ${norm.totalQuestions}문항$timeText"
+            }
+        }
+    }
+
+    companion object {
+        const val MIN_QUESTIONS = 10
+
+        fun digitKorean(digits: Int): String = when (digits) {
+            1 -> "한자리"
+            2 -> "두자리"
+            3 -> "세자리"
+            4 -> "네자리"
+            else -> "${digits}자리"
+        }
+    }
+}
+
+data class MathProblem(
+    val index: Int,
+    val operandA: Int,
+    val operandB: Int,
+    val operatorSymbol: String,
+    val answer: Int
+) {
+    val expression: String get() = "$operandA $operatorSymbol $operandB ="
+}
+
+data class QuizResult(
+    val topic: MathTopic,
+    val totalQuestions: Int,
+    val correctCount: Int,
+    val elapsedTimeMs: Long,
+    val maxCombo: Int,
+    val answerCoins: Int,
+    val comboBonusCoins: Int,
+    val completionBonusCoins: Int,
+    val perfectBonusCoins: Int,
+    val settingsSummary: String,
+    val completedAtEpochMs: Long = System.currentTimeMillis()
+) {
+    val accuracyPercent: Float
+        get() = if (totalQuestions <= 0) 0f else (correctCount.toFloat() / totalQuestions) * 100f
+
+    val totalEarnedCoins: Int
+        get() = answerCoins + comboBonusCoins + completionBonusCoins + perfectBonusCoins
+}
