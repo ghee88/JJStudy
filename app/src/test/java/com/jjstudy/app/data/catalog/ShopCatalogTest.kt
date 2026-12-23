@@ -8,10 +8,10 @@ import org.junit.Test
 class ShopCatalogTest {
 
     @Test
-    fun `catalog contains 16 sumikko characters and 72 shop items across 6 categories`() {
+    fun `catalog contains 16 sumikko characters and 84 shop items across 7 categories`() {
         assertEquals(16, ShopCatalog.characters.size)
-        assertEquals(6, ItemCategory.entries.size)
-        assertEquals(72, ShopCatalog.items.size)
+        assertEquals(7, ItemCategory.entries.size)
+        assertEquals(84, ShopCatalog.items.size)
 
         ItemCategory.entries.forEach { category ->
             val items = ShopCatalog.itemsByCategory(category)

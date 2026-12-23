@@ -248,34 +248,33 @@ object ItemOverlayDrawer {
         val waistY = cy + unit * 0.16f
         val hemY = cy + unit * 0.43f
 
-        // Smooth flared A-line skirt silhouette hugging waist & flaring gently
+        // Smooth Sumikko lower-belly wrap silhouette (hugging mochi hips, thick brown outline!)
         val flaredSkirt = Path().apply {
-            moveTo(cx - unit * 0.37f, waistY)
-            quadraticTo(cx, waistY + unit * 0.05f, cx + unit * 0.37f, waistY)
-            cubicTo(cx + unit * 0.44f, waistY + unit * 0.12f, cx + unit * 0.49f, hemY - unit * 0.04f, cx + unit * 0.48f, hemY)
-            quadraticTo(cx, hemY + unit * 0.06f, cx - unit * 0.48f, hemY)
-            cubicTo(cx - unit * 0.49f, hemY - unit * 0.04f, cx - unit * 0.44f, waistY + unit * 0.12f, cx - unit * 0.37f, waistY)
+            moveTo(cx - unit * 0.40f, waistY)
+            quadraticTo(cx, waistY + unit * 0.055f, cx + unit * 0.40f, waistY)
+            cubicTo(cx + unit * 0.46f, waistY + unit * 0.12f, cx + unit * 0.47f, hemY - unit * 0.03f, cx + unit * 0.45f, hemY)
+            quadraticTo(cx, hemY + unit * 0.065f, cx - unit * 0.45f, hemY)
+            cubicTo(cx - unit * 0.47f, hemY - unit * 0.03f, cx - unit * 0.46f, waistY + unit * 0.12f, cx - unit * 0.40f, waistY)
             close()
         }
 
         when (item.id) {
             "bottom_ribbon_shorts" -> {
-                // Cute scalloped pastel culotte shorts with split hem
-                val shorts = Path().apply {
-                    moveTo(cx - unit * 0.38f, waistY)
-                    quadraticTo(cx, waistY + unit * 0.04f, cx + unit * 0.38f, waistY)
-                    lineTo(cx + unit * 0.43f, hemY - unit * 0.02f)
-                    quadraticTo(cx + unit * 0.22f, hemY + unit * 0.04f, cx + unit * 0.02f, hemY - unit * 0.04f)
-                    lineTo(cx, hemY - unit * 0.09f)
-                    lineTo(cx - unit * 0.02f, hemY - unit * 0.04f)
-                    quadraticTo(cx - unit * 0.22f, hemY + unit * 0.04f, cx - unit * 0.43f, hemY - unit * 0.02f)
-                    close()
+                // 카페 스트라이프 앞치마 (ref4.jpg 펭귄 앞치마 스타일!)
+                scope.drawPath(flaredSkirt, item.primaryColor)
+                scope.clipPath(flaredSkirt) {
+                    for (i in -3..3) {
+                        scope.drawLine(
+                            color = Color.White.copy(alpha = 0.85f),
+                            start = Offset(cx + i * unit * 0.12f, waistY),
+                            end = Offset(cx + i * unit * 0.13f, hemY + unit * 0.06f),
+                            strokeWidth = unit * 0.042f
+                        )
+                    }
+                    // Waist tie band
+                    scope.drawRect(Color(0xFF6BBCE6), Offset(cx - unit * 0.46f, waistY), Size(unit * 0.92f, unit * 0.05f))
                 }
-                scope.drawPath(shorts, item.primaryColor)
-                scope.drawPath(shorts, SumikkoBrown, style = outline)
-                // Waistband + cute pink center ribbon bow
-                scope.drawLine(Color.White.copy(alpha = 0.7f), Offset(cx - unit * 0.36f, waistY + unit * 0.045f), Offset(cx + unit * 0.36f, waistY + unit * 0.045f), unit * 0.02f)
-                drawRibbonBow(scope, cx, waistY + unit * 0.055f, unit * 0.085f, item.secondaryColor)
+                scope.drawPath(flaredSkirt, SumikkoBrown, style = Stroke(unit * 0.030f, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
 
             "bottom_star_leggings" -> {
@@ -298,39 +297,31 @@ object ItemOverlayDrawer {
             }
 
             "bottom_denim_overall" -> {
-                val denimBrush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF8CB6EA), Color(0xFF6B98D4)),
-                    startY = waistY - unit * 0.18f,
-                    endY = hemY
-                )
-                scope.drawPath(flaredSkirt, brush = denimBrush)
-                scope.drawPath(flaredSkirt, SumikkoBrown, style = outline)
-                // Chest bib + straps
+                // 공방 브라운 앞치마 (ref4.jpg 토카게 앞치마 스타일!)
+                scope.drawPath(flaredSkirt, item.primaryColor)
+                scope.drawPath(flaredSkirt, SumikkoBrown, style = Stroke(unit * 0.030f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                // Stitched pocket + green leaf mark
                 scope.drawRoundRect(
-                    brush = denimBrush,
-                    topLeft = Offset(cx - unit * 0.21f, waistY - unit * 0.17f),
-                    size = Size(unit * 0.42f, unit * 0.20f),
-                    cornerRadius = CornerRadius(unit * 0.05f, unit * 0.05f)
+                    color = Color(0xFFFFF8E7),
+                    topLeft = Offset(cx - unit * 0.24f, waistY + unit * 0.07f),
+                    size = Size(unit * 0.19f, unit * 0.14f),
+                    cornerRadius = CornerRadius(unit * 0.03f, unit * 0.03f)
                 )
                 scope.drawRoundRect(
                     color = SumikkoBrown,
-                    topLeft = Offset(cx - unit * 0.21f, waistY - unit * 0.17f),
-                    size = Size(unit * 0.42f, unit * 0.20f),
-                    cornerRadius = CornerRadius(unit * 0.05f, unit * 0.05f),
-                    style = outline
-                )
-                // Straps going up to shoulders
-                scope.drawLine(Color(0xFF7AA7E0), Offset(cx - unit * 0.17f, waistY - unit * 0.24f), Offset(cx - unit * 0.17f, waistY - unit * 0.14f), unit * 0.055f)
-                scope.drawLine(Color(0xFF7AA7E0), Offset(cx + unit * 0.17f, waistY - unit * 0.24f), Offset(cx + unit * 0.17f, waistY - unit * 0.14f), unit * 0.055f)
-                // Gold buttons + center pocket
-                scope.drawCircle(item.secondaryColor, unit * 0.030f, Offset(cx - unit * 0.15f, waistY - unit * 0.13f))
-                scope.drawCircle(item.secondaryColor, unit * 0.030f, Offset(cx + unit * 0.15f, waistY - unit * 0.13f))
-                scope.drawRoundRect(
-                    color = Color.White.copy(alpha = 0.25f),
-                    topLeft = Offset(cx - unit * 0.09f, waistY - unit * 0.10f),
-                    size = Size(unit * 0.18f, unit * 0.09f),
+                    topLeft = Offset(cx - unit * 0.24f, waistY + unit * 0.07f),
+                    size = Size(unit * 0.19f, unit * 0.14f),
                     cornerRadius = CornerRadius(unit * 0.03f, unit * 0.03f),
-                    style = Stroke(unit * 0.015f)
+                    style = Stroke(unit * 0.02f)
+                )
+                scope.drawOval(item.secondaryColor, Offset(cx - unit * 0.19f, waistY + unit * 0.11f), Size(unit * 0.09f, unit * 0.06f))
+                // Right tool pocket
+                scope.drawRoundRect(
+                    color = Color(0xFFBC9A6C),
+                    topLeft = Offset(cx + unit * 0.08f, waistY + unit * 0.08f),
+                    size = Size(unit * 0.16f, unit * 0.12f),
+                    cornerRadius = CornerRadius(unit * 0.03f, unit * 0.03f),
+                    style = Stroke(unit * 0.02f)
                 )
             }
 
@@ -355,34 +346,17 @@ object ItemOverlayDrawer {
             }
 
             "bottom_tutu" -> {
-                // 2-tier fluffy ballerina tulle ruffles
-                val backTier = Brush.horizontalGradient(listOf(Color(0xFFFFCDD2), Color(0xFFF8BBD0), Color(0xFFE1BEE7)))
-                scope.drawPath(flaredSkirt, brush = backTier)
-                for (i in -4..4) {
-                    val px = cx + i * unit * 0.105f
-                    scope.drawCircle(
-                        color = if (i % 2 == 0) Color(0xFFFFE4EC) else Color(0xFFF3E5F5),
-                        radius = unit * 0.075f,
-                        center = Offset(px, hemY - unit * 0.01f)
-                    )
-                    scope.drawCircle(
-                        color = SumikkoBrown.copy(alpha = 0.45f),
-                        radius = unit * 0.075f,
-                        center = Offset(px, hemY - unit * 0.01f),
-                        style = Stroke(unit * 0.016f)
-                    )
+                // 하와이안 꽃무늬 치마 (ref3.jpg 네코 치마 스타일!)
+                scope.drawPath(flaredSkirt, item.primaryColor)
+                scope.clipPath(flaredSkirt) {
+                    listOf(-0.24f to 0.29f, 0.02f to 0.34f, 0.26f to 0.28f).forEach { (dx, dy) ->
+                        scope.drawCircle(item.secondaryColor, unit * 0.055f, Offset(cx + unit * dx, cy + unit * dy))
+                        scope.drawCircle(Color(0xFFFFE082), unit * 0.022f, Offset(cx + unit * dx, cy + unit * dy))
+                    }
+                    // Soft sky-blue wave trim near bottom
+                    scope.drawRect(Color(0xFFB3E5FC).copy(alpha = 0.65f), Offset(cx - unit * 0.5f, hemY - unit * 0.045f), Size(unit, unit * 0.045f))
                 }
-                // Upper shorter ruffle layer
-                for (i in -3..3) {
-                    val px = cx + i * unit * 0.115f
-                    scope.drawCircle(
-                        color = Color(0xFFFFB7C5).copy(alpha = 0.9f),
-                        radius = unit * 0.065f,
-                        center = Offset(px, waistY + unit * 0.14f)
-                    )
-                }
-                // Satin waist ribbon bow
-                drawRibbonBow(scope, cx, waistY + unit * 0.03f, unit * 0.095f, Color(0xFFFF80AB))
+                scope.drawPath(flaredSkirt, SumikkoBrown, style = Stroke(unit * 0.030f, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
 
             "bottom_aurora_tulle" -> {
@@ -462,19 +436,20 @@ object ItemOverlayDrawer {
             }
 
             "bottom_carrot_pants" -> {
+                // 하와이안 풀잎 훌라 치마 (ref3.jpg 타피오카 스타일!)
                 scope.drawPath(flaredSkirt, item.primaryColor)
-                scope.drawPath(flaredSkirt, SumikkoBrown, style = outline)
-                // Straps + cute mini carrot patch on bib
-                scope.drawLine(item.primaryColor, Offset(cx - unit * 0.17f, waistY - unit * 0.22f), Offset(cx - unit * 0.17f, waistY), unit * 0.052f)
-                scope.drawLine(item.primaryColor, Offset(cx + unit * 0.17f, waistY - unit * 0.22f), Offset(cx + unit * 0.17f, waistY), unit * 0.052f)
-                val carrot = Path().apply {
-                    moveTo(cx - unit * 0.05f, waistY + unit * 0.06f)
-                    lineTo(cx + unit * 0.05f, waistY + unit * 0.06f)
-                    lineTo(cx, waistY + unit * 0.20f)
-                    close()
+                scope.clipPath(flaredSkirt) {
+                    for (i in -3..3) {
+                        val lx = cx + i * unit * 0.11f
+                        scope.drawLine(Color(0xFF5FA876), Offset(lx, waistY), Offset(lx + i * unit * 0.02f, hemY + unit * 0.05f), unit * 0.022f)
+                    }
                 }
-                scope.drawPath(carrot, Color(0xFFFF7043))
-                scope.drawCircle(item.secondaryColor, unit * 0.032f, Offset(cx, waistY + unit * 0.04f))
+                scope.drawPath(flaredSkirt, SumikkoBrown, style = Stroke(unit * 0.030f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                // Pink flowers along waist
+                listOf(-0.22f, 0f, 0.22f).forEach { dx ->
+                    scope.drawCircle(item.secondaryColor, unit * 0.04f, Offset(cx + unit * dx, waistY + unit * 0.03f))
+                    scope.drawCircle(Color(0xFFFFE082), unit * 0.016f, Offset(cx + unit * dx, waistY + unit * 0.03f))
+                }
             }
 
             "bottom_hanbok_chima" -> {
@@ -541,7 +516,7 @@ object ItemOverlayDrawer {
     }
 
     // =========================================================================
-    // 3. TOPS (상의 — 몸 곡선 클리핑 + 퍼프 소매/후드/세일러 카라/프릴)
+    // 3. TOPS (상의 — 공식 스미코 타운 케이프·오픈 점퍼·칼라 셔츠 비율!)
     // =========================================================================
     fun drawTop(
         scope: DrawScope,
@@ -551,146 +526,98 @@ object ItemOverlayDrawer {
         unit: Float
     ) {
         val item = ShopCatalog.itemById(itemId) ?: return
-        val outline = Stroke(width = unit * 0.025f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        val bodyPath = createBodyPath(cx, cy, unit)
+        val outline = Stroke(width = unit * 0.030f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         val neckY = cy - unit * 0.01f
-        val hemY = cy + unit * 0.23f
+        val hemY = cy + unit * 0.26f
 
-        // Puff sleeves on left & right shoulders (outside body clip so it looks like real clothing!)
-        val sleeveColor = when (item.id) {
-            "top_aurora_blouse" -> Color(0xFFE1BEE7)
-            "top_check_vest" -> Color.White
-            else -> item.primaryColor
-        }
-        listOf(-unit * 0.42f, unit * 0.42f).forEach { dx ->
-            scope.drawOval(
-                color = sleeveColor,
-                topLeft = Offset(cx + dx - unit * 0.11f, neckY + unit * 0.01f),
-                size = Size(unit * 0.22f, unit * 0.17f)
-            )
-            scope.drawOval(
-                color = SumikkoBrown,
-                topLeft = Offset(cx + dx - unit * 0.11f, neckY + unit * 0.01f),
-                size = Size(unit * 0.22f, unit * 0.17f),
-                style = outline
-            )
+        // Official Sumikko wrap-top silhouette: wide curved drape with thick #5D4B3C outline (NO awkward tiny sleeves!)
+        val topWrapPath = Path().apply {
+            moveTo(cx - unit * 0.37f, neckY + unit * 0.01f)
+            quadraticTo(cx, neckY + unit * 0.07f, cx + unit * 0.37f, neckY + unit * 0.01f)
+            cubicTo(cx + unit * 0.45f, neckY + unit * 0.09f, cx + unit * 0.47f, hemY - unit * 0.04f, cx + unit * 0.45f, hemY)
+            quadraticTo(cx, hemY + unit * 0.06f, cx - unit * 0.45f, hemY)
+            cubicTo(cx - unit * 0.47f, hemY - unit * 0.04f, cx - unit * 0.45f, neckY + unit * 0.09f, cx - unit * 0.37f, neckY + unit * 0.01f)
+            close()
         }
 
-        // Main shirt clipped smoothly to the mochi body contour!
-        scope.clipPath(bodyPath) {
-            val shirtRectTop = neckY - unit * 0.03f
-            val shirtHeight = hemY - shirtRectTop
+        val shirtRectTop = neckY - unit * 0.02f
+        val shirtHeight = hemY - shirtRectTop + unit * 0.08f
 
+        scope.clipPath(topWrapPath) {
             when (item.id) {
                 "top_aurora_blouse" -> {
                     val auroraBrush = Brush.linearGradient(
                         colors = listOf(Color(0xFFF3E5F5), Color(0xFFE1BEE7), Color(0xFFB3E5FC), Color(0xFFFFE4EC)),
-                        start = Offset(cx - unit * 0.4f, shirtRectTop),
-                        end = Offset(cx + unit * 0.4f, hemY)
+                        start = Offset(cx - unit * 0.45f, shirtRectTop),
+                        end = Offset(cx + unit * 0.45f, hemY)
                     )
                     scope.drawRect(brush = auroraBrush, topLeft = Offset(cx - unit * 0.5f, shirtRectTop), size = Size(unit, shirtHeight))
-                    // Layered lace collar frills
                     for (i in -3..3) {
-                        scope.drawCircle(Color.White.copy(alpha = 0.9f), unit * 0.055f, Offset(cx + i * unit * 0.095f, neckY + unit * 0.04f))
+                        scope.drawCircle(Color.White.copy(alpha = 0.9f), unit * 0.055f, Offset(cx + i * unit * 0.10f, neckY + unit * 0.04f))
                     }
-                    drawRibbonBow(scope, cx, neckY + unit * 0.09f, unit * 0.08f, Color(0xFFFF80AB))
-                    drawSparkle4(scope, cx - unit * 0.20f, neckY + unit * 0.15f, unit * 0.032f, Color.White)
-                    drawSparkle4(scope, cx + unit * 0.22f, neckY + unit * 0.14f, unit * 0.032f, Color.White)
+                    drawRibbonBow(scope, cx, neckY + unit * 0.10f, unit * 0.085f, Color(0xFFFF80AB))
+                    drawSparkle4(scope, cx - unit * 0.22f, neckY + unit * 0.17f, unit * 0.036f, Color.White)
+                    drawSparkle4(scope, cx + unit * 0.24f, neckY + unit * 0.16f, unit * 0.036f, Color.White)
                 }
 
                 "top_check_vest" -> {
-                    // White collared shirt underneath
-                    scope.drawRect(Color.White, Offset(cx - unit * 0.5f, shirtRectTop), Size(unit, shirtHeight))
-                    // Preppy pink plaid knit vest
-                    scope.drawRect(item.primaryColor, Offset(cx - unit * 0.34f, shirtRectTop + unit * 0.02f), Size(unit * 0.68f, shirtHeight))
-                    // V-neck cutout showing white shirt
-                    val vNeck = Path().apply {
-                        moveTo(cx - unit * 0.15f, shirtRectTop)
-                        lineTo(cx, neckY + unit * 0.12f)
-                        lineTo(cx + unit * 0.15f, shirtRectTop)
-                        close()
-                    }
-                    scope.drawPath(vNeck, Color.White)
-                    scope.drawPath(vNeck, item.secondaryColor, style = Stroke(unit * 0.022f))
-                    // Plaid check lines
-                    for (i in -2..2) {
-                        scope.drawLine(item.secondaryColor.copy(alpha = 0.45f), Offset(cx + i * unit * 0.11f, neckY + unit * 0.06f), Offset(cx + i * unit * 0.11f, hemY), unit * 0.016f)
-                    }
-                    scope.drawLine(Color.White.copy(alpha = 0.65f), Offset(cx - unit * 0.35f, neckY + unit * 0.14f), Offset(cx + unit * 0.35f, neckY + unit * 0.14f), unit * 0.018f)
+                    // 핑크 리본 케이프 (ref4.jpg 네코 케이프 스타일!)
+                    scope.drawRect(item.primaryColor, Offset(cx - unit * 0.5f, shirtRectTop), Size(unit, shirtHeight))
+                    // Cute front split line + flower embroidery on left hem
+                    scope.drawLine(SumikkoBrown, Offset(cx, neckY + unit * 0.06f), Offset(cx, hemY + unit * 0.05f), unit * 0.024f)
+                    scope.drawCircle(Color.White, unit * 0.05f, Offset(cx - unit * 0.24f, hemY - unit * 0.06f))
+                    scope.drawCircle(Color(0xFFFFE082), unit * 0.02f, Offset(cx - unit * 0.24f, hemY - unit * 0.06f))
+                    drawRibbonBow(scope, cx, neckY + unit * 0.09f, unit * 0.095f, item.secondaryColor)
                 }
 
                 "top_sailor" -> {
                     scope.drawRect(Color.White, Offset(cx - unit * 0.5f, shirtRectTop), Size(unit, shirtHeight))
-                    // Sky-blue sailor collar flap
                     val collar = Path().apply {
-                        moveTo(cx - unit * 0.34f, shirtRectTop)
-                        lineTo(cx - unit * 0.24f, neckY + unit * 0.13f)
-                        lineTo(cx, neckY + unit * 0.16f)
-                        lineTo(cx + unit * 0.24f, neckY + unit * 0.13f)
-                        lineTo(cx + unit * 0.34f, shirtRectTop)
+                        moveTo(cx - unit * 0.36f, shirtRectTop)
+                        lineTo(cx - unit * 0.25f, neckY + unit * 0.14f)
+                        lineTo(cx, neckY + unit * 0.17f)
+                        lineTo(cx + unit * 0.25f, neckY + unit * 0.14f)
+                        lineTo(cx + unit * 0.36f, shirtRectTop)
                         close()
                     }
                     scope.drawPath(collar, item.secondaryColor)
-                    scope.drawPath(collar, SumikkoBrown, style = Stroke(unit * 0.02f))
-                    // White sailor stripe
-                    scope.drawLine(Color.White, Offset(cx - unit * 0.24f, neckY + unit * 0.10f), Offset(cx, neckY + unit * 0.13f), unit * 0.018f)
-                    scope.drawLine(Color.White, Offset(cx + unit * 0.24f, neckY + unit * 0.10f), Offset(cx, neckY + unit * 0.13f), unit * 0.018f)
-                    // Center red/pink sailor bow
-                    drawRibbonBow(scope, cx, neckY + unit * 0.13f, unit * 0.085f, Color(0xFFFF6B8B))
+                    scope.drawPath(collar, SumikkoBrown, style = Stroke(unit * 0.024f))
+                    scope.drawLine(Color.White, Offset(cx - unit * 0.24f, neckY + unit * 0.11f), Offset(cx, neckY + unit * 0.14f), unit * 0.02f)
+                    scope.drawLine(Color.White, Offset(cx + unit * 0.24f, neckY + unit * 0.11f), Offset(cx, neckY + unit * 0.14f), unit * 0.02f)
+                    drawRibbonBow(scope, cx, neckY + unit * 0.14f, unit * 0.09f, Color(0xFFFF6B8B))
                 }
 
                 "top_glitter_cardi" -> {
-                    // White tee + open pink cardigan panels
                     scope.drawRect(Color.White, Offset(cx - unit * 0.5f, shirtRectTop), Size(unit, shirtHeight))
                     scope.drawRect(item.primaryColor, Offset(cx - unit * 0.5f, shirtRectTop), Size(unit * 0.40f, shirtHeight))
                     scope.drawRect(item.primaryColor, Offset(cx + unit * 0.10f, shirtRectTop), Size(unit * 0.40f, shirtHeight))
-                    // Cardigan trim + gold buttons + sparkles
-                    scope.drawLine(Color(0xFFFF6B9D), Offset(cx - unit * 0.10f, shirtRectTop), Offset(cx - unit * 0.10f, hemY), unit * 0.022f)
-                    scope.drawLine(Color(0xFFFF6B9D), Offset(cx + unit * 0.10f, shirtRectTop), Offset(cx + unit * 0.10f, hemY), unit * 0.022f)
-                    scope.drawCircle(item.secondaryColor, unit * 0.025f, Offset(cx - unit * 0.15f, neckY + unit * 0.08f))
-                    scope.drawCircle(item.secondaryColor, unit * 0.025f, Offset(cx - unit * 0.15f, neckY + unit * 0.16f))
-                    drawSparkle4(scope, cx + unit * 0.22f, neckY + unit * 0.11f, unit * 0.036f, item.secondaryColor)
+                    scope.drawLine(SumikkoBrown, Offset(cx - unit * 0.10f, shirtRectTop), Offset(cx - unit * 0.10f, hemY + unit * 0.06f), unit * 0.024f)
+                    scope.drawLine(SumikkoBrown, Offset(cx + unit * 0.10f, shirtRectTop), Offset(cx + unit * 0.10f, hemY + unit * 0.06f), unit * 0.024f)
+                    scope.drawCircle(item.secondaryColor, unit * 0.028f, Offset(cx - unit * 0.16f, neckY + unit * 0.09f))
+                    scope.drawCircle(item.secondaryColor, unit * 0.028f, Offset(cx - unit * 0.16f, neckY + unit * 0.18f))
+                    drawSparkle4(scope, cx + unit * 0.24f, neckY + unit * 0.12f, unit * 0.04f, item.secondaryColor)
                 }
 
                 "top_crop_hoodie" -> {
+                    // 민트 지퍼 점퍼 (ref4.jpg 펭귄? 점퍼 스타일!)
                     scope.drawRect(item.primaryColor, Offset(cx - unit * 0.5f, shirtRectTop), Size(unit, shirtHeight))
-                    // Cozy curved hood collar around neck
-                    scope.drawArc(
-                        color = Color(0xFFA5D6A7),
-                        startAngle = 0f,
-                        sweepAngle = 180f,
-                        useCenter = false,
-                        topLeft = Offset(cx - unit * 0.24f, neckY - unit * 0.06f),
-                        size = Size(unit * 0.48f, unit * 0.16f),
-                        style = Stroke(width = unit * 0.055f, cap = StrokeCap.Round)
-                    )
-                    // White drawstrings with cute pom-poms
-                    scope.drawLine(Color.White, Offset(cx - unit * 0.07f, neckY + unit * 0.04f), Offset(cx - unit * 0.07f, neckY + unit * 0.15f), unit * 0.022f)
-                    scope.drawLine(Color.White, Offset(cx + unit * 0.07f, neckY + unit * 0.04f), Offset(cx + unit * 0.07f, neckY + unit * 0.15f), unit * 0.022f)
-                    scope.drawCircle(Color(0xFFFFB7C5), unit * 0.026f, Offset(cx - unit * 0.07f, neckY + unit * 0.15f))
-                    scope.drawCircle(Color(0xFFFFB7C5), unit * 0.026f, Offset(cx + unit * 0.07f, neckY + unit * 0.15f))
+                    // Crisp white sporty horizontal stripe + open front zipper panels
+                    scope.drawRect(Color.White, Offset(cx - unit * 0.5f, hemY - unit * 0.06f), Size(unit, unit * 0.032f))
+                    scope.drawRect(Color.White.copy(alpha = 0.85f), Offset(cx - unit * 0.08f, shirtRectTop), Size(unit * 0.16f, shirtHeight))
+                    scope.drawLine(SumikkoBrown, Offset(cx - unit * 0.08f, shirtRectTop), Offset(cx - unit * 0.08f, hemY + unit * 0.06f), unit * 0.024f)
+                    scope.drawLine(SumikkoBrown, Offset(cx + unit * 0.08f, shirtRectTop), Offset(cx + unit * 0.08f, hemY + unit * 0.06f), unit * 0.024f)
                 }
 
                 "top_bear_mtm" -> {
+                    // 옐로우 스트라이프 셔츠 (ref4.jpg 돈카츠 셔츠 스타일!)
                     scope.drawRect(item.primaryColor, Offset(cx - unit * 0.5f, shirtRectTop), Size(unit, shirtHeight))
-                    // Ribbed neckline
-                    scope.drawArc(
-                        color = Color(0xFFFFCC80),
-                        startAngle = 0f,
-                        sweepAngle = 180f,
-                        useCenter = false,
-                        topLeft = Offset(cx - unit * 0.18f, neckY - unit * 0.05f),
-                        size = Size(unit * 0.36f, unit * 0.11f),
-                        style = Stroke(width = unit * 0.036f, cap = StrokeCap.Round)
-                    )
-                    // Cute embroidered bear face in center
-                    val by = neckY + unit * 0.13f
-                    scope.drawCircle(item.secondaryColor, unit * 0.030f, Offset(cx - unit * 0.065f, by - unit * 0.055f))
-                    scope.drawCircle(item.secondaryColor, unit * 0.030f, Offset(cx + unit * 0.065f, by - unit * 0.055f))
-                    scope.drawCircle(item.secondaryColor, unit * 0.075f, Offset(cx, by))
-                    scope.drawOval(Color(0xFFFFF3E0), Offset(cx - unit * 0.035f, by - unit * 0.005f), Size(unit * 0.07f, unit * 0.045f))
-                    scope.drawCircle(SumikkoBrown, unit * 0.012f, Offset(cx - unit * 0.028f, by - unit * 0.02f))
-                    scope.drawCircle(SumikkoBrown, unit * 0.012f, Offset(cx + unit * 0.028f, by - unit * 0.02f))
+                    listOf(-0.22f, 0.22f).forEach { dx ->
+                        scope.drawRect(Color.White.copy(alpha = 0.85f), Offset(cx + unit * dx - unit * 0.04f, shirtRectTop), Size(unit * 0.08f, shirtHeight))
+                    }
+                    // Center button placket & dots
+                    scope.drawRect(Color.White, Offset(cx - unit * 0.045f, shirtRectTop), Size(unit * 0.09f, shirtHeight))
+                    scope.drawCircle(SumikkoBrown, unit * 0.018f, Offset(cx, neckY + unit * 0.10f))
+                    scope.drawCircle(SumikkoBrown, unit * 0.018f, Offset(cx, neckY + unit * 0.19f))
                 }
 
                 "top_striped_tee" -> {
@@ -752,15 +679,9 @@ object ItemOverlayDrawer {
                     drawMiniHeart(scope, cx, neckY + unit * 0.07f, unit * 0.038f, Color(0xFFFFE082))
                 }
             }
-
-            // Soft curved bottom hem line
-            scope.drawLine(
-                color = SumikkoBrown.copy(alpha = 0.65f),
-                start = Offset(cx - unit * 0.44f, hemY - unit * 0.01f),
-                end = Offset(cx + unit * 0.44f, hemY - unit * 0.01f),
-                strokeWidth = unit * 0.024f
-            )
         }
+        // Thick crisp Sumikko outline all around the draped top!
+        scope.drawPath(topWrapPath, SumikkoBrown, style = outline)
     }
 
     // =========================================================================
@@ -1357,6 +1278,10 @@ object ItemOverlayDrawer {
                 scope.drawCircle(Color(0xFFFFFDF7), u * 0.42f, Offset(cx, cy))
                 scope.drawCircle(SumikkoBrown.copy(alpha = 0.35f), u * 0.42f, Offset(cx, cy), style = Stroke(u * 0.03f))
                 drawFaceExpression(scope, item.id, cx, cy + u * 0.14f, u * 0.95f)
+            }
+
+            com.jjstudy.app.domain.model.ItemCategory.OUTFIT -> {
+                OutfitDrawer.drawThumbnail(scope, item.id)
             }
 
             com.jjstudy.app.domain.model.ItemCategory.TOP -> {

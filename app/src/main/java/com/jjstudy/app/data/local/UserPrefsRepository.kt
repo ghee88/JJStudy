@@ -172,7 +172,7 @@ class UserPrefsRepository(private val context: Context) {
                 prefs[Keys.OWNED_ITEMS] = owned + itemId
                 val map = decodeEquipped(prefs[Keys.EQUIPPED_SERIALIZED].orEmpty()).toMutableMap()
                 val charMap = map[characterId]?.toMutableMap() ?: mutableMapOf()
-                charMap[categoryId] = itemId
+                applyEquipWithConflictResolution(charMap, categoryId, itemId)
                 map[characterId] = charMap
                 prefs[Keys.EQUIPPED_SERIALIZED] = encodeEquipped(map)
                 success = true
@@ -191,11 +191,32 @@ class UserPrefsRepository(private val context: Context) {
             if (charMap[categoryId] == itemId) {
                 charMap.remove(categoryId)
             } else {
-                charMap[categoryId] = itemId
+                applyEquipWithConflictResolution(charMap, categoryId, itemId)
             }
             map[characterId] = charMap
             prefs[Keys.EQUIPPED_SERIALIZED] = encodeEquipped(map)
         }
+    }
+
+    /**
+     * 원피스(상+하의) 착용 시 기존 상/하의를 해제하고,
+     * 상의 또는 하의 착용 시 기존 원피스를 해제하여 겹침을 방지합니다.
+     */
+    private fun applyEquipWithConflictResolution(
+        charMap: MutableMap<String, String>,
+        categoryId: String,
+        itemId: String
+    ) {
+        when (categoryId) {
+            "outfit" -> {
+                charMap.remove("top")
+                charMap.remove("bottom")
+            }
+            "top", "bottom" -> {
+                charMap.remove("outfit")
+            }
+        }
+        charMap[categoryId] = itemId
     }
 
     /**

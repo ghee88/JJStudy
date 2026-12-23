@@ -41,6 +41,7 @@ data class SumikkoCharacter(
 enum class ItemCategory(val id: String, val label: String, val emoji: String) {
     HAT("hat", "모자", "👒"),
     FACE("face", "표정", "😊"),
+    OUTFIT("outfit", "원피스(상+하의)", "🦈"),
     TOP("top", "상의", "👚"),
     BOTTOM("bottom", "하의", "👗"),
     SHOES("shoes", "신발", "👟"),

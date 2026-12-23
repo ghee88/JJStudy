@@ -103,11 +103,18 @@ fun SumikkoCharacterCanvas(
 
             translate(left = 0f, top = dy) {
                 rotate(degrees = swayDeg, pivot = Offset(cx, cy + unit * 0.15f)) {
-                    // 1. Back accessory (wings / backpack)
+                    // 1. Back accessory (wings / backpack) + Outfit back (shark fins / crab claws / whale tail)
                     if (!isLocked) {
                         ItemOverlayDrawer.drawBackAccessory(
                             scope = this,
                             itemId = equippedItems[ItemCategory.ACCESSORY.id],
+                            cx = cx,
+                            cy = cy,
+                            unit = unit
+                        )
+                        OutfitDrawer.drawOutfitBack(
+                            scope = this,
+                            itemId = equippedItems[ItemCategory.OUTFIT.id],
                             cx = cx,
                             cy = cy,
                             unit = unit
@@ -126,11 +133,16 @@ fun SumikkoCharacterCanvas(
                         armWave = if (isDancing && !isLocked) sin(phase) * unit * 0.07f else 0f
                     )
 
-                    // 3. Shoes, Bottom, Top
+                    // 3. Shoes, Bottom, Top, or Full Outfit (원피스/코스튬)
                     if (!isLocked) {
                         ItemOverlayDrawer.drawShoes(this, equippedItems[ItemCategory.SHOES.id], cx, cy, unit)
-                        ItemOverlayDrawer.drawBottom(this, equippedItems[ItemCategory.BOTTOM.id], cx, cy, unit)
-                        ItemOverlayDrawer.drawTop(this, equippedItems[ItemCategory.TOP.id], cx, cy, unit)
+                        val outfitId = equippedItems[ItemCategory.OUTFIT.id]
+                        if (outfitId != null) {
+                            OutfitDrawer.drawOutfitFront(this, outfitId, cx, cy, unit)
+                        } else {
+                            ItemOverlayDrawer.drawBottom(this, equippedItems[ItemCategory.BOTTOM.id], cx, cy, unit)
+                            ItemOverlayDrawer.drawTop(this, equippedItems[ItemCategory.TOP.id], cx, cy, unit)
+                        }
                     }
 
                     // 4. Face expression (custom or default)
