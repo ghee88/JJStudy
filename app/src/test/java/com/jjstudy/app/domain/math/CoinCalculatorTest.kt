@@ -10,38 +10,38 @@ import org.junit.Test
 class CoinCalculatorTest {
 
     @Test
-    fun `combo bonus awards +10 at 5, +20 at 10, +30 at 15`() {
+    fun `combo bonus awards +1 at 5, +2 at 10, +3 at 15`() {
         assertEquals(0, CoinCalculator.comboBonusFor(4))
-        assertEquals(10, CoinCalculator.comboBonusFor(5))
+        assertEquals(1, CoinCalculator.comboBonusFor(5))
         assertEquals(0, CoinCalculator.comboBonusFor(6))
-        assertEquals(20, CoinCalculator.comboBonusFor(10))
-        assertEquals(30, CoinCalculator.comboBonusFor(15))
+        assertEquals(2, CoinCalculator.comboBonusFor(10))
+        assertEquals(3, CoinCalculator.comboBonusFor(15))
     }
 
     @Test
     fun `difficulty multiplier computes digit, subtraction, and carry-borrow accurately to 3 decimals`() {
-        // 1-digit + 1-digit, no carry: 1.0 * 1.0 = 1.000 -> 10,000 milliCoins
+        // 1-digit + 1-digit, no carry: 1.0 * 1.0 = 1.000 -> 1,000 milliCoins
         val easy = CoinCalculator.difficultyFor(
             MathTopic.ADDITION_2_PLUS_1,
             MathProblem(0, 3, 4, "+", 7)
         )
-        assertEquals(10_000L, easy.rewardMilliCoins)
+        assertEquals(1_000L, easy.rewardMilliCoins)
 
-        // 4-digit + 4-digit, no carry: 1.3 * 1.3 = 1.690 -> 16,900 milliCoins
+        // 4-digit + 4-digit, no carry: 1.3 * 1.3 = 1.690 -> 1,690 milliCoins
         val fourPlusFour = CoinCalculator.difficultyFor(
             MathTopic.ADDITION_2_PLUS_1,
             MathProblem(0, 1111, 2222, "+", 3333)
         )
-        assertEquals(16_900L, fourPlusFour.rewardMilliCoins)
+        assertEquals(1_690L, fourPlusFour.rewardMilliCoins)
+        assertEquals(1, fourPlusFour.rewardCoins) // floor(1.690) == 1
 
-        // 4-digit - 4-digit, with borrow: 1.3 * 1.3 * 1.1 * 1.1 = 2.0449 -> 20,449 milliCoins
+        // 4-digit - 4-digit, with borrow: 1.3 * 1.3 * 1.1 * 1.1 = 2.0449 -> 2,045 milliCoins
         val fourMinusFourBorrow = CoinCalculator.difficultyFor(
             MathTopic.ADDITION_2_PLUS_1,
             MathProblem(0, 5000, 1234, "-", 3766)
         )
-        assertEquals(20_449L, fourMinusFourBorrow.rewardMilliCoins)
-        // Floor display is 20 coins (소수점 첫째자리 내림)
-        assertEquals(20, fourMinusFourBorrow.rewardCoins)
+        assertEquals(2_045L, fourMinusFourBorrow.rewardMilliCoins)
+        assertEquals(2, fourMinusFourBorrow.rewardCoins) // floor(2.045) == 2
     }
 
     @Test

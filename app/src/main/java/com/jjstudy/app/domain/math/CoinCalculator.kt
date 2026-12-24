@@ -12,9 +12,9 @@ object CoinCalculator {
     const val FIRST_CHARACTER_PRICE = 10
     const val CHARACTER_PRICE_STEP = 50
 
-    const val BASE_QUESTION_COINS = 10
-    const val COMPLETION_BONUS_COINS = 20
-    const val PERFECT_BONUS_COINS = 30
+    const val BASE_QUESTION_COINS = 1
+    const val COMPLETION_BONUS_COINS = 2
+    const val PERFECT_BONUS_COINS = 3
 
     data class DifficultyBreakdown(
         val leftDigitMult: Double = 1.0,
@@ -103,11 +103,11 @@ object CoinCalculator {
     }
 
     /**
-     * 5연속 정답마다 단계별 콤보 보너스 지급 (상점 100~1600코인 기준 스케일링):
-     * 5콤보 -> +10코인, 10콤보 -> +20코인, 15콤보 -> +30코인 ...
+     * 5연속 정답마다 단계별 콤보 보너스 지급:
+     * 5콤보 -> +1코인, 10콤보 -> +2코인, 15콤보 -> +3코인 ...
      */
     fun comboBonusFor(combo: Int): Int {
-        return if (combo > 0 && combo % 5 == 0) (combo / 5) * 10 else 0
+        return if (combo > 0 && combo % 5 == 0) combo / 5 else 0
     }
 
     fun evaluateAnswer(

@@ -275,7 +275,7 @@ fun MathQuizScreen(
                 onPlayComboSound()
                 characterMood = CharacterMood.COMBO
                 feedbackIsPositive = true
-                feedbackBanner = "✨ ${nextCombo} COMBO! +${eval.answerCoins}코인 + 보너스 ${eval.comboBonusCoins}코인!"
+                feedbackBanner = "✨ ${nextCombo} COMBO! +${"%.2f".format(eval.answerMilliCoins / 1000.0)} + 보너스 ${eval.comboBonusCoins}코인!"
             } else if (eval.timedOutNoCoin) {
                 onPlayCorrectSound()
                 characterMood = CharacterMood.HAPPY
@@ -286,7 +286,7 @@ fun MathQuizScreen(
                 characterMood = CharacterMood.HAPPY
                 feedbackIsPositive = true
                 val multTag = if (diff.totalMultiplier > 1.001) " (×${"%.2f".format(diff.totalMultiplier)})" else ""
-                feedbackBanner = if (earnedNowMilli > 0L) "정답! +${"%.1f".format(eval.answerMilliCoins / 1000.0)}코인$multTag 🪙" else "정답!"
+                feedbackBanner = if (earnedNowMilli > 0L) "정답! +${"%.2f".format(eval.answerMilliCoins / 1000.0)}코인$multTag 🪙" else "정답!"
             }
 
             advanceOrFinish(nextCorrect, nextMaxCombo, nextAnswerMilli, nextComboBonusMilli)
@@ -592,7 +592,7 @@ fun MathQuizScreen(
                             ) {
                                 Text(
                                     text = if (withinTimeLimit) {
-                                        "🪙 +${"%.1f".format(currentDifficulty.rewardDisplayCoins)} (×${"%.2f".format(currentDifficulty.totalMultiplier)})"
+                                        "🪙 +${"%.2f".format(currentDifficulty.rewardDisplayCoins)} (×${"%.2f".format(currentDifficulty.totalMultiplier)})"
                                     } else {
                                         "🪙 +0 (시간초과)"
                                     },
