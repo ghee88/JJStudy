@@ -26,7 +26,7 @@ interface QuizRecordDao {
         """
         SELECT * FROM quiz_records
         WHERE (:topicId IS NULL OR topicId = :topicId)
-        ORDER BY accuracyPercent DESC, (CAST(elapsedTimeMs AS REAL) / CASE WHEN totalQuestions > 0 THEN totalQuestions ELSE 1 END) ASC, completedAtEpochMs ASC
+        ORDER BY score DESC, accuracyPercent DESC, (CAST(elapsedTimeMs AS REAL) / CASE WHEN totalQuestions > 0 THEN totalQuestions ELSE 1 END) ASC, completedAtEpochMs ASC
         LIMIT 10
         """
     )

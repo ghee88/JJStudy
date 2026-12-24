@@ -52,6 +52,22 @@ enum class ItemCategory(val id: String, val label: String, val emoji: String) {
     }
 }
 
+/**
+ * 5단계 아이템 등급 (N: 100 / R: 200 / U: 300~400 / E: 800 / L: 1600 코인)
+ */
+enum class ItemGrade(
+    val code: String,
+    val label: String,
+    val badgeColor: Color,
+    val cardTint: Color
+) {
+    N("N", "Normal", Color(0xFF9E9E9E), Color(0xFFF7F5F0)),
+    R("R", "Rare", Color(0xFF42A5F5), Color(0xFFEDF6FF)),
+    U("U", "Unique", Color(0xFFAB47BC), Color(0xFFF6EEFA)),
+    E("E", "Epic", Color(0xFFEC407A), Color(0xFFFFEEF4)),
+    L("L", "Legendary", Color(0xFFFFB300), Color(0xFFFFF9E6))
+}
+
 data class ShopItem(
     val id: String,
     val category: ItemCategory,
@@ -59,5 +75,7 @@ data class ShopItem(
     val price: Int,
     val primaryColor: Color,
     val secondaryColor: Color,
-    val tierLabel: String
+    val grade: ItemGrade,
+    /** 특정 캐릭터의 특색을 살린 시그니처 아이템인 경우 해당 캐릭터 ID */
+    val signatureCharacterId: SumikkoCharacterId? = null
 )

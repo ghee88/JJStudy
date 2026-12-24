@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -20,25 +21,35 @@ import kotlinx.coroutines.flow.map
 private val Context.userDataStore: DataStore<Preferences> by preferencesDataStore(name = "jjstudy_prefs")
 
 data class UserProfileState(
-    val coins: Int = 0,
+    /** 내부 소수점 셋째자리 코인 (1코인 = 1000 milliCoins) */
+    val coinMilli: Long = 0L,
     val totalSolvedQuestions: Int = 0,
     val unlockedCharacterIds: Set<String> = emptySet(),
     val selectedCharacterId: String? = null,
-    val ownedItemIds: Set<String> = emptySet(),
+    /** 캐릭터별 귀속 아이템: characterId -> Set<itemId> */
+    val ownedItemsByCharacter: Map<String, Set<String>> = emptyMap(),
     /** characterId -> (categoryId -> itemId) */
     val equippedByCharacter: Map<String, Map<String, String>> = emptyMap(),
     val quizSettings: QuizSettings = QuizSettings(),
     val developerMode: Boolean = false
-)
+) {
+    /** 화면 표시 및 구매에 사용되는 1코인 단위 (소수점 첫째자리 내림) */
+    val coins: Int get() = (coinMilli / 1000L).toInt().coerceAtLeast(0)
+
+    fun ownedItemsFor(characterId: String): Set<String> =
+        ownedItemsByCharacter[characterId].orEmpty()
+}
 
 class UserPrefsRepository(private val context: Context) {
 
     private object Keys {
-        val COINS = intPreferencesKey("coins")
+        val LEGACY_COINS = intPreferencesKey("coins")
+        val COIN_MILLI = longPreferencesKey("coin_milli_v2")
         val TOTAL_SOLVED = intPreferencesKey("total_solved_questions")
         val UNLOCKED_CHARS = stringSetPreferencesKey("unlocked_characters")
         val SELECTED_CHAR = stringPreferencesKey("selected_character")
-        val OWNED_ITEMS = stringSetPreferencesKey("owned_items")
+        val LEGACY_OWNED_ITEMS = stringSetPreferencesKey("owned_items")
+        val OWNED_BY_CHAR_V2 = stringPreferencesKey("owned_items_by_char_v2")
         val EQUIPPED_SERIALIZED = stringPreferencesKey("equipped_items_v1")
 
         // QuizSettings keys
@@ -67,7 +78,7 @@ class UserPrefsRepository(private val context: Context) {
             totalQuestions = prefs[Keys.TOTAL_QUESTIONS] ?: 10,
             wrongAnswerMode = prefs[Keys.WRONG_MODE]?.let { runCatching { WrongAnswerMode.valueOf(it) }.getOrNull() }
                 ?: WrongAnswerMode.SHAKE_AND_RETRY,
-            questionTimeLimitSeconds = prefs[Keys.TIME_LIMIT_SEC] ?: 0,
+            questionTimeLimitSeconds = prefs[Keys.TIME_LIMIT_SEC] ?: 10,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
             selectedTables = tables,
             multiplicationOrder = prefs[Keys.MULT_ORDER]?.let { runCatching { QuestionOrder.valueOf(it) }.getOrNull() }
@@ -80,23 +91,41 @@ class UserPrefsRepository(private val context: Context) {
                 ?: CarryOption.ALL
         ).normalized()
 
+        val unlockedChars = prefs[Keys.UNLOCKED_CHARS] ?: emptySet()
+        val rawOwnedV2 = prefs[Keys.OWNED_BY_CHAR_V2]
+        val ownedByChar: Map<String, Set<String>> = if (rawOwnedV2 != null) {
+            decodeOwnedByChar(rawOwnedV2)
+        } else {
+            // 하위 호환: 기존 공유 아이템이 있으면 현재 해금된 캐릭터들에 보존 이관
+            val legacy = prefs[Keys.LEGACY_OWNED_ITEMS] ?: emptySet()
+            if (legacy.isNotEmpty() && unlockedChars.isNotEmpty()) {
+                unlockedChars.associateWith { legacy }
+            } else {
+                emptyMap()
+            }
+        }
+
+        val resolvedCoinMilli = prefs[Keys.COIN_MILLI] ?: ((prefs[Keys.LEGACY_COINS] ?: 0).toLong() * 1000L)
+
         UserProfileState(
-            coins = prefs[Keys.COINS] ?: 0,
+            coinMilli = resolvedCoinMilli,
             totalSolvedQuestions = prefs[Keys.TOTAL_SOLVED] ?: 0,
-            unlockedCharacterIds = prefs[Keys.UNLOCKED_CHARS] ?: emptySet(),
+            unlockedCharacterIds = unlockedChars,
             selectedCharacterId = prefs[Keys.SELECTED_CHAR],
-            ownedItemIds = prefs[Keys.OWNED_ITEMS] ?: emptySet(),
+            ownedItemsByCharacter = ownedByChar,
             equippedByCharacter = decodeEquipped(prefs[Keys.EQUIPPED_SERIALIZED].orEmpty()),
             quizSettings = settings,
             developerMode = prefs[Keys.DEVELOPER_MODE] ?: false
         )
     }
 
-    suspend fun addCoins(delta: Int) {
-        if (delta == 0) return
+    suspend fun addMilliCoins(deltaMilli: Long) {
+        if (deltaMilli == 0L) return
         context.userDataStore.edit { prefs ->
-            val current = prefs[Keys.COINS] ?: 0
-            prefs[Keys.COINS] = (current + delta).coerceAtLeast(0)
+            val current = prefs[Keys.COIN_MILLI] ?: ((prefs[Keys.LEGACY_COINS] ?: 0).toLong() * 1000L)
+            val next = (current + deltaMilli).coerceAtLeast(0L)
+            prefs[Keys.COIN_MILLI] = next
+            prefs[Keys.LEGACY_COINS] = (next / 1000L).toInt()
         }
     }
 
@@ -127,10 +156,13 @@ class UserPrefsRepository(private val context: Context) {
     suspend fun unlockCharacter(characterId: String, price: Int): Boolean {
         var success = false
         context.userDataStore.edit { prefs ->
-            val currentCoins = prefs[Keys.COINS] ?: 0
+            val currentMilli = prefs[Keys.COIN_MILLI] ?: ((prefs[Keys.LEGACY_COINS] ?: 0).toLong() * 1000L)
+            val priceMilli = price.toLong() * 1000L
             val unlocked = prefs[Keys.UNLOCKED_CHARS] ?: emptySet()
-            if (characterId !in unlocked && currentCoins >= price) {
-                prefs[Keys.COINS] = currentCoins - price
+            if (characterId !in unlocked && currentMilli >= priceMilli) {
+                val nextMilli = currentMilli - priceMilli
+                prefs[Keys.COIN_MILLI] = nextMilli
+                prefs[Keys.LEGACY_COINS] = (nextMilli / 1000L).toInt()
                 prefs[Keys.UNLOCKED_CHARS] = unlocked + characterId
                 if (prefs[Keys.SELECTED_CHAR] == null) {
                     prefs[Keys.SELECTED_CHAR] = characterId
@@ -165,16 +197,25 @@ class UserPrefsRepository(private val context: Context) {
     ): Boolean {
         var success = false
         context.userDataStore.edit { prefs ->
-            val currentCoins = prefs[Keys.COINS] ?: 0
-            val owned = prefs[Keys.OWNED_ITEMS] ?: emptySet()
-            if (itemId !in owned && currentCoins >= price) {
-                prefs[Keys.COINS] = currentCoins - price
-                prefs[Keys.OWNED_ITEMS] = owned + itemId
-                val map = decodeEquipped(prefs[Keys.EQUIPPED_SERIALIZED].orEmpty()).toMutableMap()
-                val charMap = map[characterId]?.toMutableMap() ?: mutableMapOf()
-                applyEquipWithConflictResolution(charMap, categoryId, itemId)
-                map[characterId] = charMap
-                prefs[Keys.EQUIPPED_SERIALIZED] = encodeEquipped(map)
+            val currentMilli = prefs[Keys.COIN_MILLI] ?: ((prefs[Keys.LEGACY_COINS] ?: 0).toLong() * 1000L)
+            val priceMilli = price.toLong() * 1000L
+            val unlocked = prefs[Keys.UNLOCKED_CHARS] ?: emptySet()
+            val ownedMap = loadMutableOwnedMap(prefs, unlocked)
+            val charOwned = ownedMap[characterId]?.toMutableSet() ?: mutableSetOf()
+
+            if (itemId !in charOwned && currentMilli >= priceMilli) {
+                val nextMilli = currentMilli - priceMilli
+                prefs[Keys.COIN_MILLI] = nextMilli
+                prefs[Keys.LEGACY_COINS] = (nextMilli / 1000L).toInt()
+                charOwned.add(itemId)
+                ownedMap[characterId] = charOwned
+                prefs[Keys.OWNED_BY_CHAR_V2] = encodeOwnedByChar(ownedMap)
+
+                val eqMap = decodeEquipped(prefs[Keys.EQUIPPED_SERIALIZED].orEmpty()).toMutableMap()
+                val charEq = eqMap[characterId]?.toMutableMap() ?: mutableMapOf()
+                applyEquipWithConflictResolution(charEq, categoryId, itemId)
+                eqMap[characterId] = charEq
+                prefs[Keys.EQUIPPED_SERIALIZED] = encodeEquipped(eqMap)
                 success = true
             }
         }
@@ -183,25 +224,40 @@ class UserPrefsRepository(private val context: Context) {
 
     suspend fun toggleEquipItem(characterId: String, categoryId: String, itemId: String) {
         context.userDataStore.edit { prefs ->
-            val owned = prefs[Keys.OWNED_ITEMS] ?: emptySet()
             val devMode = prefs[Keys.DEVELOPER_MODE] ?: false
-            if (!devMode && itemId !in owned) return@edit
-            val map = decodeEquipped(prefs[Keys.EQUIPPED_SERIALIZED].orEmpty()).toMutableMap()
-            val charMap = map[characterId]?.toMutableMap() ?: mutableMapOf()
-            if (charMap[categoryId] == itemId) {
-                charMap.remove(categoryId)
+            val unlocked = prefs[Keys.UNLOCKED_CHARS] ?: emptySet()
+            val ownedMap = loadMutableOwnedMap(prefs, unlocked)
+            val charOwned = ownedMap[characterId].orEmpty()
+
+            if (!devMode && itemId !in charOwned) return@edit
+            val eqMap = decodeEquipped(prefs[Keys.EQUIPPED_SERIALIZED].orEmpty()).toMutableMap()
+            val charEq = eqMap[characterId]?.toMutableMap() ?: mutableMapOf()
+            if (charEq[categoryId] == itemId) {
+                charEq.remove(categoryId)
             } else {
-                applyEquipWithConflictResolution(charMap, categoryId, itemId)
+                applyEquipWithConflictResolution(charEq, categoryId, itemId)
             }
-            map[characterId] = charMap
-            prefs[Keys.EQUIPPED_SERIALIZED] = encodeEquipped(map)
+            eqMap[characterId] = charEq
+            prefs[Keys.EQUIPPED_SERIALIZED] = encodeEquipped(eqMap)
         }
     }
 
-    /**
-     * 원피스(상+하의) 착용 시 기존 상/하의를 해제하고,
-     * 상의 또는 하의 착용 시 기존 원피스를 해제하여 겹침을 방지합니다.
-     */
+    private fun loadMutableOwnedMap(
+        prefs: Preferences,
+        unlocked: Set<String>
+    ): MutableMap<String, MutableSet<String>> {
+        val rawV2 = prefs[Keys.OWNED_BY_CHAR_V2]
+        if (rawV2 != null) {
+            return decodeOwnedByChar(rawV2).mapValues { it.value.toMutableSet() }.toMutableMap()
+        }
+        val legacy = prefs[Keys.LEGACY_OWNED_ITEMS] ?: emptySet()
+        return if (legacy.isNotEmpty() && unlocked.isNotEmpty()) {
+            unlocked.associateWith { legacy.toMutableSet() }.toMutableMap()
+        } else {
+            mutableMapOf()
+        }
+    }
+
     private fun applyEquipWithConflictResolution(
         charMap: MutableMap<String, String>,
         categoryId: String,
@@ -219,14 +275,30 @@ class UserPrefsRepository(private val context: Context) {
         charMap[categoryId] = itemId
     }
 
-    /**
-     * 설정창의 '전체 데이터 초기화' 호출 시에만 코인·해금·아이템·설정을 초기화합니다.
-     * 일반 앱 버전 업데이트 시에는 이 함수가 호출되지 않으므로 기존 데이터가 그대로 유지됩니다.
-     */
     suspend fun resetAllData() {
         context.userDataStore.edit { prefs ->
             prefs.clear()
         }
+    }
+
+    private fun encodeOwnedByChar(map: Map<String, Set<String>>): String {
+        return map.entries.joinToString(";") { (charId, items) ->
+            "$charId:${items.joinToString(",")}"
+        }
+    }
+
+    private fun decodeOwnedByChar(raw: String): Map<String, Set<String>> {
+        if (raw.isBlank()) return emptyMap()
+        val result = mutableMapOf<String, Set<String>>()
+        raw.split(";").forEach { entry ->
+            val parts = entry.split(":", limit = 2)
+            if (parts.size == 2 && parts[0].isNotBlank()) {
+                val set = if (parts[1].isBlank()) emptySet()
+                else parts[1].split(",").filter { it.isNotBlank() }.toSet()
+                result[parts[0]] = set
+            }
+        }
+        return result
     }
 
     private fun encodeEquipped(map: Map<String, Map<String, String>>): String {

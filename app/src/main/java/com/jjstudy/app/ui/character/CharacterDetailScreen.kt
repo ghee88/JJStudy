@@ -91,8 +91,8 @@ fun CharacterDetailScreen(
     var pendingPurchase by remember { mutableStateOf<ShopItem?>(null) }
     var insufficientCoinMessage by remember { mutableStateOf<String?>(null) }
 
-    val categoryItems = remember(selectedCategory) {
-        ShopCatalog.itemsByCategory(selectedCategory)
+    val categoryItems = remember(selectedCategory, characterId) {
+        ShopCatalog.itemsForCharacterShop(selectedCategory, characterId)
     }
 
     SumikkoBackground {
@@ -286,6 +286,7 @@ fun CharacterDetailScreen(
 
                                 ShopItemCard(
                                     item = item,
+                                    isSignatureMatch = item.signatureCharacterId == characterId,
                                     isOwned = isOwned,
                                     isEquipped = isEquipped,
                                     onClick = {
@@ -311,8 +312,8 @@ fun CharacterDetailScreen(
     pendingPurchase?.let { item ->
         AlertDialog(
             onDismissRequest = { pendingPurchase = null },
-            title = { Text("${item.name} 구매할까요?", fontWeight = FontWeight.Bold) },
-            text = { Text("🪙 ${item.price}코인으로 구매하고 바로 착용할게요!") },
+            title = { Text("[${item.grade.code}] ${item.name} 구매할까요?", fontWeight = FontWeight.Bold) },
+            text = { Text("🪙 ${item.price}코인으로 ${character.name} 전용 아이템을 구매하고 바로 착용할게요! (캐릭터별 귀속)") },
             confirmButton = {
                 TextButton(onClick = {
                     onBuyAndEquipItem(item)
@@ -348,6 +349,7 @@ fun CharacterDetailScreen(
 @Composable
 private fun ShopItemCard(
     item: ShopItem,
+    isSignatureMatch: Boolean,
     isOwned: Boolean,
     isEquipped: Boolean,
     onClick: () -> Unit
@@ -355,26 +357,27 @@ private fun ShopItemCard(
     val bgColor = when {
         isEquipped -> SumikkoPink
         isOwned -> SumikkoSky.copy(alpha = 0.55f)
-        else -> SumikkoCreamWarm
+        else -> item.grade.cardTint
     }
     val borderColor = when {
         isEquipped -> SumikkoPinkAccent
+        isSignatureMatch -> SumikkoCoinGold
         isOwned -> SumikkoSkyAccent
-        else -> SumikkoBorder
+        else -> item.grade.badgeColor.copy(alpha = 0.55f)
     }
 
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         color = bgColor,
-        border = BorderStroke(if (isEquipped) 2.dp else 1.2.dp, borderColor)
+        border = BorderStroke(if (isEquipped || isSignatureMatch) 2.dp else 1.2.dp, borderColor)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(7.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -386,6 +389,21 @@ private fun ShopItemCard(
                     ItemOverlayDrawer.drawShopThumbnail(this, item.id)
                 }
 
+                // Top-left Grade Badge (N / R / U / E / L)
+                Surface(
+                    modifier = Modifier.align(Alignment.TopStart),
+                    shape = RoundedCornerShape(6.dp),
+                    color = item.grade.badgeColor
+                ) {
+                    Text(
+                        text = item.grade.code,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                    )
+                }
+
                 if (isEquipped) {
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
@@ -394,6 +412,12 @@ private fun ShopItemCard(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .size(18.dp)
+                    )
+                } else if (isSignatureMatch) {
+                    Text(
+                        text = "⭐",
+                        fontSize = 12.sp,
+                        modifier = Modifier.align(Alignment.TopEnd)
                     )
                 }
             }

@@ -57,8 +57,8 @@ enum class WrongAnswerMode(val label: String, val description: String) {
 data class QuizSettings(
     val totalQuestions: Int = 10,
     val wrongAnswerMode: WrongAnswerMode = WrongAnswerMode.SHAKE_AND_RETRY,
-    /** 0이면 제한 없음. 양수면 초 단위 문항별 제한시간(제한시간 내 정답 시 코인·콤보 획득). */
-    val questionTimeLimitSeconds: Int = 0,
+    /** 0이면 제한 없음. 기본 10초(제한시간 내 정답 시 코인·콤보 획득). */
+    val questionTimeLimitSeconds: Int = 10,
     val soundEnabled: Boolean = true,
     // 구구단 전용 설정
     val selectedTables: Set<Int> = (2..9).toSet(),
@@ -142,6 +142,13 @@ data class QuizResult(
 ) {
     val accuracyPercent: Float
         get() = if (totalQuestions <= 0) 0f else (correctCount.toFloat() / totalQuestions) * 100f
+
+    val integratedScore: Int
+        get() = com.jjstudy.app.domain.math.CoinCalculator.calculateIntegratedScore(
+            totalQuestions = totalQuestions,
+            correctCount = correctCount,
+            elapsedTimeMs = elapsedTimeMs
+        )
 
     val totalEarnedCoins: Int
         get() = answerCoins + comboBonusCoins + completionBonusCoins + perfectBonusCoins

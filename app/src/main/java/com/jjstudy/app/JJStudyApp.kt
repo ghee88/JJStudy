@@ -94,13 +94,7 @@ fun JJStudyApp(
             userState.unlockedCharacterIds
         }
     }
-    val effectiveOwnedItems = remember(userState.developerMode, userState.ownedItemIds) {
-        if (userState.developerMode) {
-            ShopCatalog.items.map { it.id }.toSet()
-        } else {
-            userState.ownedItemIds
-        }
-    }
+    val allItemIds = remember { ShopCatalog.items.map { it.id }.toSet() }
 
     NavHost(
         navController = navController,
@@ -183,8 +177,8 @@ fun JJStudyApp(
                 onSettingsChange = { updated ->
                     scope.launch { prefsRepo.saveQuizSettings(updated) }
                 },
-                onCoinsEarnedRealtime = { delta ->
-                    scope.launch { prefsRepo.addCoins(delta) }
+                onCoinsEarnedRealtime = { deltaMilli ->
+                    scope.launch { prefsRepo.addMilliCoins(deltaMilli) }
                 },
                 onQuizCompleted = { result ->
                     lastTopic = result.topic
@@ -327,7 +321,7 @@ fun JJStudyApp(
                 characterId = charId,
                 coins = userState.coins,
                 isRepresentative = userState.selectedCharacterId == charId.id,
-                ownedItemIds = effectiveOwnedItems,
+                ownedItemIds = if (userState.developerMode) allItemIds else userState.ownedItemsFor(charId.id),
                 equippedItems = userState.equippedByCharacter[charId.id].orEmpty(),
                 onSelectAsRepresentative = {
                     scope.launch { prefsRepo.selectCharacter(charId.id) }

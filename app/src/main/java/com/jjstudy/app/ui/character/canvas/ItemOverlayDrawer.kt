@@ -244,6 +244,10 @@ object ItemOverlayDrawer {
         unit: Float
     ) {
         val item = ShopCatalog.itemById(itemId) ?: return
+        if (SignatureItemDrawer.isSignature(item.id)) {
+            SignatureItemDrawer.drawBottom(scope, item.id, cx, cy, unit)
+            return
+        }
         val outline = Stroke(width = unit * 0.026f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         val waistY = cy + unit * 0.16f
         val hemY = cy + unit * 0.43f
@@ -526,6 +530,10 @@ object ItemOverlayDrawer {
         unit: Float
     ) {
         val item = ShopCatalog.itemById(itemId) ?: return
+        if (SignatureItemDrawer.isSignature(item.id)) {
+            SignatureItemDrawer.drawTop(scope, item.id, cx, cy, unit)
+            return
+        }
         val outline = Stroke(width = unit * 0.030f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         val neckY = cy - unit * 0.01f
         val hemY = cy + unit * 0.26f
@@ -695,6 +703,10 @@ object ItemOverlayDrawer {
         unit: Float
     ) {
         val item = ShopCatalog.itemById(itemId) ?: return
+        if (SignatureItemDrawer.isSignature(item.id)) {
+            SignatureItemDrawer.drawShoes(scope, item.id, cx, cy, unit)
+            return
+        }
         val outline = Stroke(width = unit * 0.024f, cap = StrokeCap.Round)
         val shoeY = cy + unit * 0.39f
         val shoeW = unit * 0.23f
@@ -810,6 +822,9 @@ object ItemOverlayDrawer {
         unit: Float
     ): Boolean {
         val item = ShopCatalog.itemById(itemId) ?: return false
+        if (SignatureItemDrawer.isSignature(item.id)) {
+            return SignatureItemDrawer.drawFace(scope, item.id, cx, cy, unit)
+        }
         val eyeY = cy - unit * 0.14f
         val eyeDx = unit * 0.14f
         val stroke = Stroke(width = unit * 0.032f, cap = StrokeCap.Round)
@@ -953,6 +968,10 @@ object ItemOverlayDrawer {
         unit: Float
     ) {
         val item = ShopCatalog.itemById(itemId) ?: return
+        if (SignatureItemDrawer.isSignature(item.id)) {
+            SignatureItemDrawer.drawHat(scope, item.id, cx, cy, unit)
+            return
+        }
         val outline = Stroke(width = unit * 0.026f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         val hatY = cy - unit * 0.44f
 
@@ -1085,6 +1104,10 @@ object ItemOverlayDrawer {
         unit: Float
     ) {
         val item = ShopCatalog.itemById(itemId) ?: return
+        if (SignatureItemDrawer.isSignature(item.id)) {
+            SignatureItemDrawer.drawFrontAccessory(scope, item.id, cx, cy, unit)
+            return
+        }
         val outline = Stroke(width = unit * 0.024f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
         when (item.id) {
@@ -1262,6 +1285,10 @@ object ItemOverlayDrawer {
         itemId: String
     ) {
         val item = ShopCatalog.itemById(itemId) ?: return
+        if (SignatureItemDrawer.isSignature(item.id)) {
+            SignatureItemDrawer.drawThumbnail(scope, item.id, item.category)
+            return
+        }
         val w = scope.size.width
         val h = scope.size.height
         val cx = w / 2f

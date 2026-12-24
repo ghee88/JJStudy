@@ -135,6 +135,10 @@ object OutfitDrawer {
         unit: Float
     ) {
         val item = ShopCatalog.itemById(itemId) ?: return
+        if (SignatureItemDrawer.isSignature(item.id)) {
+            SignatureItemDrawer.drawOutfitFront(scope, item.id, cx, cy, unit)
+            return
+        }
         val stroke = outline(unit)
 
         when (item.id) {

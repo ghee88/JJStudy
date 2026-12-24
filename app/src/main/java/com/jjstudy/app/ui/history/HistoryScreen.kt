@@ -58,7 +58,7 @@ import kotlin.math.roundToInt
 
 enum class HistoryMode(val label: String) {
     RECENT_10("최근 10회"),
-    TOP_10("소요시간 Top 10")
+    TOP_10("통합점수 Top 10")
 }
 
 @Composable
@@ -161,7 +161,7 @@ fun HistoryScreen(
 
             if (mode == HistoryMode.TOP_10) {
                 Text(
-                    text = "정렬 기준: 정답률 높은 순 > 문제당 평균시간 빠른 순 > 먼저 푼 기록 순",
+                    text = "정렬 기준: 통합 점수 순 (속도 × 문항수 어드밴티지 × 정답률)",
                     fontSize = 12.sp,
                     color = SumikkoBrownLight,
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp)
@@ -323,6 +323,13 @@ private fun HistoryRecordCard(
             }
 
             Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = "🏆 ${record.effectiveScore}점",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = SumikkoBrown
+                )
+                Spacer(modifier = Modifier.height(2.dp))
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = if (record.correctCount == record.totalQuestions) SumikkoPink else SumikkoMint,
@@ -333,35 +340,19 @@ private fun HistoryRecordCard(
                 ) {
                     Text(
                         text = "${record.correctCount}/${record.totalQuestions} (${record.accuracyPercent.roundToInt()}%)",
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = SumikkoBrown,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                     )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 val avgSec = record.avgTimePerQuestionMs / 1000.0
                 Text(
-                    text = "평균 ${"%.1f".format(avgSec)}초/문제",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = SumikkoBrown
+                    text = "평균 ${"%.1f".format(avgSec)}초 · 총 ${formatElapsedTime(record.elapsedTimeMs)}",
+                    fontSize = 11.sp,
+                    color = SumikkoBrownLight
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "총 ${formatElapsedTime(record.elapsedTimeMs)}",
-                        fontSize = 11.sp,
-                        color = SumikkoBrownLight
-                    )
-                    if (record.maxCombo >= 2) {
-                        Text(
-                            text = "🔥${record.maxCombo}",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = SumikkoBrownLight
-                        )
-                    }
-                }
             }
         }
     }

@@ -138,7 +138,7 @@ fun CharacterListScreen(
                             color = SumikkoBrown
                         )
                         Text(
-                            text = "추가 캐릭터 해금 가격: 🪙 ${CoinCalculator.ADDITIONAL_CHARACTER_PRICE} 코인",
+                            text = "다음 캐릭터 해금 가격: 🪙 $unlockPrice 코인 (+50코인씩 증가)",
                             fontSize = 12.sp,
                             color = SumikkoBrownLight
                         )

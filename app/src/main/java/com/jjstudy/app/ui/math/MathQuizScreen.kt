@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -92,7 +93,7 @@ fun MathQuizScreen(
     initialTopic: MathTopic,
     settings: QuizSettings,
     onSettingsChange: (QuizSettings) -> Unit,
-    onCoinsEarnedRealtime: (Int) -> Unit,
+    onCoinsEarnedRealtime: (Long) -> Unit,
     onQuizCompleted: (QuizResult) -> Unit,
     onOpenHistory: (MathTopic) -> Unit,
     onBackClick: () -> Unit,
@@ -120,8 +121,8 @@ fun MathQuizScreen(
     var correctCount by remember(currentTopic, settings, sessionSeed) { mutableIntStateOf(0) }
     var currentCombo by remember(currentTopic, settings, sessionSeed) { mutableIntStateOf(0) }
     var maxCombo by remember(currentTopic, settings, sessionSeed) { mutableIntStateOf(0) }
-    var answerCoins by remember(currentTopic, settings, sessionSeed) { mutableIntStateOf(0) }
-    var comboBonusCoins by remember(currentTopic, settings, sessionSeed) { mutableIntStateOf(0) }
+    var answerMilliCoins by remember(currentTopic, settings, sessionSeed) { mutableLongStateOf(0L) }
+    var comboBonusMilliCoins by remember(currentTopic, settings, sessionSeed) { mutableLongStateOf(0L) }
     var hadWrongAttemptOnCurrent by remember(currentTopic, settings, sessionSeed) { mutableStateOf(false) }
     var isFinished by remember(currentTopic, settings, sessionSeed) { mutableStateOf(false) }
 
@@ -134,7 +135,30 @@ fun MathQuizScreen(
     var feedbackIsPositive by remember { mutableStateOf(true) }
     var characterMood by remember { mutableStateOf(CharacterMood.DANCING) }
     val shakeOffset = remember { Animatable(0f) }
+    val comboScale = remember { Animatable(1f) }
+    val multiplierScale = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
+
+    val currentProblem = problems.getOrNull(currentIndex)
+    val currentDifficulty = remember(currentTopic, currentProblem) {
+        currentProblem?.let { CoinCalculator.difficultyFor(currentTopic, it) }
+    }
+
+    // Dynamic bounce when problem/multiplier changes
+    LaunchedEffect(currentIndex, currentTopic, sessionSeed) {
+        multiplierScale.snapTo(0.86f)
+        multiplierScale.animateTo(1.08f, animationSpec = tween(140))
+        multiplierScale.animateTo(1.0f, animationSpec = tween(120))
+    }
+
+    // Dynamic pulse when combo increases
+    LaunchedEffect(currentCombo) {
+        if (currentCombo >= 2) {
+            comboScale.snapTo(0.8f)
+            comboScale.animateTo(1.32f, animationSpec = tween(130))
+            comboScale.animateTo(1.0f, animationSpec = tween(150))
+        }
+    }
 
     val timeLimitSec = settings.questionTimeLimitSeconds
     val withinTimeLimit = timeLimitSec == 0 || questionElapsedMs <= timeLimitSec * 1000L
@@ -180,17 +204,17 @@ fun MathQuizScreen(
     fun advanceOrFinish(
         nextCorrectCount: Int,
         nextMaxCombo: Int,
-        nextAnswerCoins: Int,
-        nextComboBonusCoins: Int
+        nextAnswerMilli: Long,
+        nextComboBonusMilli: Long
     ) {
         if (currentIndex + 1 >= problems.size) {
             isFinished = true
             onPlayCompleteSound()
             val completionBonus = CoinCalculator.completionBonus(problems.size)
             val perfectBonus = CoinCalculator.perfectBonus(problems.size, nextCorrectCount)
-            val endBonusTotal = completionBonus + perfectBonus
-            if (endBonusTotal > 0) {
-                onCoinsEarnedRealtime(endBonusTotal)
+            val endBonusTotalMilli = (completionBonus + perfectBonus) * 1000L
+            if (endBonusTotalMilli > 0L) {
+                onCoinsEarnedRealtime(endBonusTotalMilli)
             }
             onQuizCompleted(
                 QuizResult(
@@ -199,8 +223,8 @@ fun MathQuizScreen(
                     correctCount = nextCorrectCount,
                     elapsedTimeMs = totalElapsedMs,
                     maxCombo = nextMaxCombo,
-                    answerCoins = nextAnswerCoins,
-                    comboBonusCoins = nextComboBonusCoins,
+                    answerCoins = (nextAnswerMilli / 1000L).toInt(),
+                    comboBonusCoins = (nextComboBonusMilli / 1000L).toInt(),
                     completionBonusCoins = completionBonus,
                     perfectBonusCoins = perfectBonus,
                     settingsSummary = settings.summaryFor(currentTopic)
@@ -219,50 +243,53 @@ fun MathQuizScreen(
         val problem = problems.getOrNull(currentIndex) ?: return
         val userAnswer = inputText.toIntOrNull() ?: return
         val isCorrect = userAnswer == problem.answer
+        val diff = CoinCalculator.difficultyFor(currentTopic, problem)
 
         val eval = CoinCalculator.evaluateAnswer(
             isCorrect = isCorrect,
             hadWrongAttemptOnCurrent = hadWrongAttemptOnCurrent,
             withinTimeLimit = withinTimeLimit,
-            currentCombo = currentCombo
+            currentCombo = currentCombo,
+            questionRewardMilliCoins = diff.rewardMilliCoins
         )
 
         if (eval.isCorrect) {
             val nextCorrect = if (eval.countsAsFirstTryCorrect) correctCount + 1 else correctCount
             val nextCombo = eval.newCombo
             val nextMaxCombo = maxOf(maxCombo, nextCombo)
-            val nextAnswerCoins = answerCoins + eval.answerCoins
-            val nextComboBonus = comboBonusCoins + eval.comboBonusCoins
-            val earnedNow = eval.answerCoins + eval.comboBonusCoins
+            val nextAnswerMilli = answerMilliCoins + eval.answerMilliCoins
+            val nextComboBonusMilli = comboBonusMilliCoins + eval.comboBonusMilliCoins
+            val earnedNowMilli = eval.answerMilliCoins + eval.comboBonusMilliCoins
 
             correctCount = nextCorrect
             currentCombo = nextCombo
             maxCombo = nextMaxCombo
-            answerCoins = nextAnswerCoins
-            comboBonusCoins = nextComboBonus
+            answerMilliCoins = nextAnswerMilli
+            comboBonusMilliCoins = nextComboBonusMilli
 
-            if (earnedNow > 0) {
-                onCoinsEarnedRealtime(earnedNow)
+            if (earnedNowMilli > 0L) {
+                onCoinsEarnedRealtime(earnedNowMilli)
             }
 
             if (eval.hitComboMilestone) {
                 onPlayComboSound()
                 characterMood = CharacterMood.COMBO
                 feedbackIsPositive = true
-                feedbackBanner = "✨ ${nextCombo} COMBO! 보너스 +${eval.comboBonusCoins}코인!"
+                feedbackBanner = "✨ ${nextCombo} COMBO! +${eval.answerCoins}코인 + 보너스 ${eval.comboBonusCoins}코인!"
             } else if (eval.timedOutNoCoin) {
                 onPlayCorrectSound()
                 characterMood = CharacterMood.HAPPY
                 feedbackIsPositive = true
-                feedbackBanner = "정답! (제한시간 초과로 코인 없음)"
+                feedbackBanner = "정답! (시간 초과로 코인·콤보 없음)"
             } else {
                 onPlayCorrectSound()
                 characterMood = CharacterMood.HAPPY
                 feedbackIsPositive = true
-                feedbackBanner = if (earnedNow > 0) "정답! +${earnedNow}코인 🪙" else "정답!"
+                val multTag = if (diff.totalMultiplier > 1.001) " (×${"%.2f".format(diff.totalMultiplier)})" else ""
+                feedbackBanner = if (earnedNowMilli > 0L) "정답! +${"%.1f".format(eval.answerMilliCoins / 1000.0)}코인$multTag 🪙" else "정답!"
             }
 
-            advanceOrFinish(nextCorrect, nextMaxCombo, nextAnswerCoins, nextComboBonus)
+            advanceOrFinish(nextCorrect, nextMaxCombo, nextAnswerMilli, nextComboBonusMilli)
         } else {
             // Wrong answer
             onPlayWrongSound()
@@ -281,13 +308,11 @@ fun MathQuizScreen(
                 WrongAnswerMode.SKIP_TO_NEXT -> {
                     feedbackBanner = "정답은 ${problem.answer}이었어요!"
                     triggerShake()
-                    advanceOrFinish(correctCount, maxCombo, answerCoins, comboBonusCoins)
+                    advanceOrFinish(correctCount, maxCombo, answerMilliCoins, comboBonusMilliCoins)
                 }
             }
         }
     }
-
-    val currentProblem = problems.getOrNull(currentIndex)
 
     SumikkoBackground {
         Column(
@@ -525,9 +550,10 @@ fun MathQuizScreen(
                         exit = scaleOut() + fadeOut()
                     ) {
                         Surface(
+                            modifier = Modifier.scale(comboScale.value),
                             shape = RoundedCornerShape(14.dp),
                             color = SumikkoComboOrange,
-                            shadowElevation = 2.dp
+                            shadowElevation = 3.dp
                         ) {
                             Text(
                                 text = "🔥 $currentCombo COMBO!",
@@ -540,15 +566,60 @@ fun MathQuizScreen(
                     }
                 }
 
-                // Center Problem Card with Shake Animation
+                // Center Problem Card with Dynamic Coin Multiplier Strip & Shake Animation
                 Column(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .fillMaxWidth()
                         .padding(top = 56.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    // Live Difficulty Multiplier Strip
+                    if (currentDifficulty != null) {
+                        Row(
+                            modifier = Modifier.scale(multiplierScale.value),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (withinTimeLimit) SumikkoYellow else SumikkoCreamWarm,
+                                border = BorderStroke(
+                                    1.2.dp,
+                                    if (withinTimeLimit) SumikkoCoinGold else SumikkoBorder
+                                )
+                            ) {
+                                Text(
+                                    text = if (withinTimeLimit) {
+                                        "🪙 +${"%.1f".format(currentDifficulty.rewardDisplayCoins)} (×${"%.2f".format(currentDifficulty.totalMultiplier)})"
+                                    } else {
+                                        "🪙 +0 (시간초과)"
+                                    },
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = SumikkoBrown,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                )
+                            }
+                            currentDifficulty.badges().take(3).forEach { badge ->
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = SumikkoPink.copy(alpha = 0.85f),
+                                    border = BorderStroke(1.dp, SumikkoPinkAccent)
+                                ) {
+                                    Text(
+                                        text = badge,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = SumikkoBrown,
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // Feedback / Combo bonus toast
                     Box(modifier = Modifier.height(30.dp), contentAlignment = Alignment.Center) {
                         androidx.compose.animation.AnimatedVisibility(
