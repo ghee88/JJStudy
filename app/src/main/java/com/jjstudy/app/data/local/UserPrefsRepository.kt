@@ -51,6 +51,8 @@ class UserPrefsRepository(private val context: Context) {
         val LEGACY_OWNED_ITEMS = stringSetPreferencesKey("owned_items")
         val OWNED_BY_CHAR_V2 = stringPreferencesKey("owned_items_by_char_v2")
         val EQUIPPED_SERIALIZED = stringPreferencesKey("equipped_items_v1")
+        val BACKUP_EQUIPPED_BEFORE_DEV = stringPreferencesKey("backup_equipped_before_dev_v1")
+        val BACKUP_SELECTED_CHAR_BEFORE_DEV = stringPreferencesKey("backup_selected_char_before_dev_v1")
 
         // QuizSettings keys
         val TOTAL_QUESTIONS = intPreferencesKey("qs_total_questions")
@@ -175,7 +177,49 @@ class UserPrefsRepository(private val context: Context) {
 
     suspend fun setDeveloperMode(enabled: Boolean) {
         context.userDataStore.edit { prefs ->
-            prefs[Keys.DEVELOPER_MODE] = enabled
+            val wasEnabled = prefs[Keys.DEVELOPER_MODE] ?: false
+            if (enabled && !wasEnabled) {
+                // 개발자 모드 진입 직전의 실제 착용 상태 & 대표 캐릭터를 백업
+                prefs[Keys.BACKUP_EQUIPPED_BEFORE_DEV] = prefs[Keys.EQUIPPED_SERIALIZED].orEmpty()
+                val curSelected = prefs[Keys.SELECTED_CHAR]
+                if (curSelected != null) {
+                    prefs[Keys.BACKUP_SELECTED_CHAR_BEFORE_DEV] = curSelected
+                } else {
+                    prefs.remove(Keys.BACKUP_SELECTED_CHAR_BEFORE_DEV)
+                }
+                prefs[Keys.DEVELOPER_MODE] = true
+            } else if (!enabled && wasEnabled) {
+                // 개발자 모드 종료 시 백업된 착용 상태로 복원 + 미보유 아이템/미해금 캐릭터 2차 필터링
+                val unlocked = prefs[Keys.UNLOCKED_CHARS] ?: emptySet()
+                val ownedMap = loadMutableOwnedMap(prefs, unlocked)
+
+                val backupEquippedRaw = prefs[Keys.BACKUP_EQUIPPED_BEFORE_DEV]
+                    ?: prefs[Keys.EQUIPPED_SERIALIZED].orEmpty()
+                val restoredEquipped = decodeEquipped(backupEquippedRaw).mapValues { (charId, slots) ->
+                    val charOwned = ownedMap[charId].orEmpty()
+                    slots.filterValues { itemId -> itemId in charOwned }
+                }.filterValues { it.isNotEmpty() }
+
+                prefs[Keys.EQUIPPED_SERIALIZED] = encodeEquipped(restoredEquipped)
+
+                val backupSelected = prefs[Keys.BACKUP_SELECTED_CHAR_BEFORE_DEV]
+                if (backupSelected != null && backupSelected in unlocked) {
+                    prefs[Keys.SELECTED_CHAR] = backupSelected
+                } else {
+                    val fallback = unlocked.firstOrNull()
+                    if (fallback != null) {
+                        prefs[Keys.SELECTED_CHAR] = fallback
+                    } else {
+                        prefs.remove(Keys.SELECTED_CHAR)
+                    }
+                }
+
+                prefs.remove(Keys.BACKUP_EQUIPPED_BEFORE_DEV)
+                prefs.remove(Keys.BACKUP_SELECTED_CHAR_BEFORE_DEV)
+                prefs[Keys.DEVELOPER_MODE] = false
+            } else {
+                prefs[Keys.DEVELOPER_MODE] = enabled
+            }
         }
     }
 

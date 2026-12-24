@@ -10,156 +10,38 @@ import com.jjstudy.app.domain.model.SumikkoCharacterId
 object ShopCatalog {
 
     val characters: List<SumikkoCharacter> = listOf(
-        SumikkoCharacter(
-            id = SumikkoCharacterId.SHIROKUMA,
-            name = "시로쿠마",
-            subtitle = "추위를 타는 포근한 백곰",
-            bodyColor = Color(0xFFFFFDF7),
-            accentColor = Color(0xFFFFB7C5),
-            cardBgColor = Color(0xFFFFEEF2)
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.PENGUIN,
-            name = "펭귄?",
-            subtitle = "오이를 좋아하는 연두 펭귄",
-            bodyColor = Color(0xFFD5EBB5),
-            accentColor = Color(0xFFFFD54F),
-            cardBgColor = Color(0xFFECF8DD)
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.TONKATSU,
-            name = "돈카츠",
-            subtitle = "바삭바삭 귀여운 돈가스",
-            bodyColor = Color(0xFFE0B472),
-            accentColor = Color(0xFFFF9EB5),
-            cardBgColor = Color(0xFFFFF2DF)
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.NEKO,
-            name = "네코",
-            subtitle = "수줍음 많은 삼색 고양이",
-            bodyColor = Color(0xFFFFF4DC),
-            accentColor = Color(0xFFC89B6E),
-            cardBgColor = Color(0xFFFFF7E6)
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.TOKAGE,
-            name = "토카게",
-            subtitle = "도마뱀인 척하는 하늘 공룡",
-            bodyColor = Color(0xFFAEE2F8),
-            accentColor = Color(0xFF6BBCE6),
-            cardBgColor = Color(0xFFE3F5FF)
-        ),
+        SumikkoCharacter(SumikkoCharacterId.SHIROKUMA, "시로쿠마", "추위를 타는 포근한 백곰", Color(0xFFFFFDF7), Color(0xFFFFB7C5), Color(0xFFFFEEF2)),
+        SumikkoCharacter(SumikkoCharacterId.PENGUIN, "펭귄?", "오이를 좋아하는 연두 펭귄", Color(0xFFD5EBB5), Color(0xFFFFD54F), Color(0xFFECF8DD)),
+        SumikkoCharacter(SumikkoCharacterId.TONKATSU, "돈카츠", "바삭바삭 귀여운 돈가스", Color(0xFFE0B472), Color(0xFFFF9EB5), Color(0xFFFFF2DF)),
+        SumikkoCharacter(SumikkoCharacterId.NEKO, "네코", "수줍음 많은 삼색 고양이", Color(0xFFFFF4DC), Color(0xFFC89B6E), Color(0xFFFFF7E6)),
+        SumikkoCharacter(SumikkoCharacterId.TOKAGE, "토카게", "도마뱀인 척하는 하늘 공룡", Color(0xFFAEE2F8), Color(0xFF6BBCE6), Color(0xFFE3F5FF)),
         // 서브 캐릭터 (미니코 11종)
-        SumikkoCharacter(
-            id = SumikkoCharacterId.EBIFURAI,
-            name = "에비후라이노싯뽀",
-            subtitle = "돈카츠의 단짝 새우튀김 꼬리",
-            bodyColor = Color(0xFFF3CA7A),
-            accentColor = Color(0xFFFF6F61),
-            cardBgColor = Color(0xFFFFF3E0),
-            isSubCharacter = true
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.TAPIOCA,
-            name = "타피오카",
-            subtitle = "쫀득하고 엉뚱한 핑크 펄",
-            bodyColor = Color(0xFFFFC8DD),
-            accentColor = Color(0xFFFF8FAB),
-            cardBgColor = Color(0xFFFFEEF4),
-            isSubCharacter = true
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.FUROSHIKI,
-            name = "후로시키",
-            subtitle = "시로쿠마의 따뜻한 핑크 보자기",
-            bodyColor = Color(0xFFFFB5C8),
-            accentColor = Color(0xFFFFF8E7),
-            cardBgColor = Color(0xFFFFEBF0),
-            isSubCharacter = true
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.ZASSO,
-            name = "잣소",
-            subtitle = "꽃다발을 꿈꾸는 긍정 새싹",
-            bodyColor = Color(0xFFA5D68A),
-            accentColor = Color(0xFF6BB85A),
-            cardBgColor = Color(0xFFEDF8E6),
-            isSubCharacter = true
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.HOKORI,
-            name = "호코리",
-            subtitle = "방 구석의 몽글몽글 먼지 친구",
-            bodyColor = Color(0xFFD8D6DC),
-            accentColor = Color(0xFFB5B2BC),
-            cardBgColor = Color(0xFFF3F2F5),
-            isSubCharacter = true
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.OBAKE,
-            name = "오바케",
-            subtitle = "청소를 좋아하는 꼬마 유령",
-            bodyColor = Color(0xFFFCFCFF),
-            accentColor = Color(0xFFC5CAE9),
-            cardBgColor = Color(0xFFF0F2FA),
-            isSubCharacter = true
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.NISETSUMURI,
-            name = "니세츠무리",
-            subtitle = "껍데기를 멘 귀여운 민달팽이",
-            bodyColor = Color(0xFFC8E9F0),
-            accentColor = Color(0xFFE0A98C),
-            cardBgColor = Color(0xFFEAF7FA),
-            isSubCharacter = true
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.SUZUME,
-            name = "스즈메",
-            subtitle = "돈카츠 튀김옷을 좋아하는 참새",
-            bodyColor = Color(0xFFD2A679),
-            accentColor = Color(0xFFFFF6EA),
-            cardBgColor = Color(0xFFFAF0E4),
-            isSubCharacter = true
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.YAMA,
-            name = "야마",
-            subtitle = "후지산을 동경하는 작은 산",
-            bodyColor = Color(0xFF9AC7E8),
-            accentColor = Color(0xFFFFFFFF),
-            cardBgColor = Color(0xFFE8F4FC),
-            isSubCharacter = true
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.AJIFURAI,
-            name = "아지후라이노싯뽀",
-            subtitle = "바삭한 전갱이 튀김 꼬리",
-            bodyColor = Color(0xFFE5B96F),
-            accentColor = Color(0xFFD9824C),
-            cardBgColor = Color(0xFFFFF1DC),
-            isSubCharacter = true
-        ),
-        SumikkoCharacter(
-            id = SumikkoCharacterId.MOGURA,
-            name = "모구라",
-            subtitle = "빨간 장화가 멋진 두더지",
-            bodyColor = Color(0xFF9E948C),
-            accentColor = Color(0xFFE56B6F),
-            cardBgColor = Color(0xFFF2EEEB),
-            isSubCharacter = true
-        )
+        SumikkoCharacter(SumikkoCharacterId.EBIFURAI, "에비후라이노싯뽀", "돈카츠의 단짝 새우튀김 꼬리", Color(0xFFF3CA7A), Color(0xFFFF6F61), Color(0xFFFFF3E0), true),
+        SumikkoCharacter(SumikkoCharacterId.TAPIOCA, "타피오카", "쫀득하고 엉뚱한 핑크 펄", Color(0xFFFFC8DD), Color(0xFFFF8FAB), Color(0xFFFFEEF4), true),
+        SumikkoCharacter(SumikkoCharacterId.FUROSHIKI, "후로시키", "시로쿠마의 따뜻한 핑크 보자기", Color(0xFFFFB5C8), Color(0xFFFFF8E7), Color(0xFFFFEBF0), true),
+        SumikkoCharacter(SumikkoCharacterId.ZASSO, "잣소", "꽃다발을 꿈꾸는 긍정 새싹", Color(0xFFA5D68A), Color(0xFF6BB85A), Color(0xFFEDF8E6), true),
+        SumikkoCharacter(SumikkoCharacterId.HOKORI, "호코리", "방 구석의 몽글몽글 먼지 친구", Color(0xFFD8D6DC), Color(0xFFB5B2BC), Color(0xFFF3F2F5), true),
+        SumikkoCharacter(SumikkoCharacterId.OBAKE, "오바케", "청소를 좋아하는 꼬마 유령", Color(0xFFFCFCFF), Color(0xFFC5CAE9), Color(0xFFF0F2FA), true),
+        SumikkoCharacter(SumikkoCharacterId.NISETSUMURI, "니세츠무리", "껍데기를 멘 귀여운 민달팽이", Color(0xFFC8E9F0), Color(0xFFE0A98C), Color(0xFFEAF7FA), true),
+        SumikkoCharacter(SumikkoCharacterId.SUZUME, "스즈메", "돈카츠 튀김옷을 좋아하는 참새", Color(0xFFD2A679), Color(0xFFFFF6EA), Color(0xFFFAF0E4), true),
+        SumikkoCharacter(SumikkoCharacterId.YAMA, "야마", "후지산을 동경하는 작은 산", Color(0xFF9AC7E8), Color(0xFFFFFFFF), Color(0xFFE8F4FC), true),
+        SumikkoCharacter(SumikkoCharacterId.AJIFURAI, "아지후라이노싯뽀", "바삭한 전갱이 튀김 꼬리", Color(0xFFE5B96F), Color(0xFFD9824C), Color(0xFFFFF1DC), true),
+        SumikkoCharacter(SumikkoCharacterId.MOGURA, "모구라", "빨간 장화가 멋진 두더지", Color(0xFF9E948C), Color(0xFFE56B6F), Color(0xFFF2EEEB), true)
     )
 
     /**
-     * 7개 카테고리 × (공용 12종 + 캐릭터 특색 5종) = 총 119종 아이템
-     * 등급별 가격: N(100) / R(200) / U(300~400) / E(800) / L(1600)
+     * 각 캐릭터의 시그니처 테마 패밀리 매핑 (메인 5종 + 공식 단짝 미니코)
      */
-    val items: List<ShopItem> = listOf(
-        // =====================================================================
-        // 1. 모자 (HAT — 공용 12 + 특색 5 = 17종)
-        // =====================================================================
+    fun signatureThemeOf(characterId: SumikkoCharacterId): SumikkoCharacterId = when (characterId) {
+        SumikkoCharacterId.SHIROKUMA, SumikkoCharacterId.FUROSHIKI, SumikkoCharacterId.YAMA -> SumikkoCharacterId.SHIROKUMA
+        SumikkoCharacterId.PENGUIN, SumikkoCharacterId.ZASSO, SumikkoCharacterId.HOKORI -> SumikkoCharacterId.PENGUIN
+        SumikkoCharacterId.TONKATSU, SumikkoCharacterId.EBIFURAI, SumikkoCharacterId.AJIFURAI, SumikkoCharacterId.SUZUME -> SumikkoCharacterId.TONKATSU
+        SumikkoCharacterId.NEKO, SumikkoCharacterId.TAPIOCA, SumikkoCharacterId.OBAKE -> SumikkoCharacterId.NEKO
+        SumikkoCharacterId.TOKAGE, SumikkoCharacterId.NISETSUMURI, SumikkoCharacterId.MOGURA -> SumikkoCharacterId.TOKAGE
+    }
+
+    private val generalItems: List<ShopItem> = listOf(
+        // 1. 공용 모자 (12종)
         ShopItem("hat_ballcap", ItemCategory.HAT, "파스텔 볼캡", 100, Color(0xFFB5E2FA), Color(0xFFFFFFFF), ItemGrade.N),
         ShopItem("hat_sprout", ItemCategory.HAT, "새싹 핀", 100, Color(0xFF81C784), Color(0xFF4CAF50), ItemGrade.N),
         ShopItem("hat_bucket", ItemCategory.HAT, "크림 버킷햇", 100, Color(0xFFF6E7CB), Color(0xFFD4B483), ItemGrade.N),
@@ -172,16 +54,8 @@ object ShopCatalog {
         ShopItem("hat_cat_beret", ItemCategory.HAT, "고양이귀 베레모", 800, Color(0xFFD7B9FF), Color(0xFFFFC8DD), ItemGrade.E),
         ShopItem("hat_angel_halo", ItemCategory.HAT, "천사 링", 1600, Color(0xFFFFE082), Color(0xFFFFFFFF), ItemGrade.L),
         ShopItem("hat_tiara", ItemCategory.HAT, "반짝이 공주 티아라", 1600, Color(0xFFFFD54F), Color(0xFFFF80AB), ItemGrade.L),
-        // 캐릭터 특색 모자 5종
-        ShopItem("sig_hat_shirokuma", ItemCategory.HAT, "시로쿠마 온천 타월", 800, Color(0xFFFFF8E7), Color(0xFFFFB7C5), ItemGrade.E, SumikkoCharacterId.SHIROKUMA),
-        ShopItem("sig_hat_penguin", ItemCategory.HAT, "펭귄? 황금 캇파접시", 1600, Color(0xFFFFE082), Color(0xFF81C784), ItemGrade.L, SumikkoCharacterId.PENGUIN),
-        ShopItem("sig_hat_tonkatsu", ItemCategory.HAT, "돈카츠 바삭 크라운", 1600, Color(0xFFF3CA7A), Color(0xFFFF6F61), ItemGrade.L, SumikkoCharacterId.TONKATSU),
-        ShopItem("sig_hat_neko", ItemCategory.HAT, "네코 황금 생선핀", 800, Color(0xFFFFD54F), Color(0xFF81D4FA), ItemGrade.E, SumikkoCharacterId.NEKO),
-        ShopItem("sig_hat_tokage", ItemCategory.HAT, "토카게 바다 진주왕관", 1600, Color(0xFF81D4FA), Color(0xFFFFF8E1), ItemGrade.L, SumikkoCharacterId.TOKAGE),
 
-        // =====================================================================
-        // 2. 표정 (FACE — 공용 12 + 특색 5 = 17종)
-        // =====================================================================
+        // 2. 공용 표정 (12종)
         ShopItem("face_blush", ItemCategory.FACE, "볼빨간 수줍음", 100, Color(0xFFFF9EB5), Color(0xFF5D4B3C), ItemGrade.N),
         ShopItem("face_dizzy", ItemCategory.FACE, "빙글빙글 어지럼", 100, Color(0xFF7AC2F0), Color(0xFF5D4B3C), ItemGrade.N),
         ShopItem("face_wink", ItemCategory.FACE, "상큼 윙크", 200, Color(0xFFFFB7C5), Color(0xFF5D4B3C), ItemGrade.R),
@@ -189,21 +63,13 @@ object ShopCatalog {
         ShopItem("face_cat_mouth", ItemCategory.FACE, "냥이 >ω< 표정", 300, Color(0xFFFF8FAB), Color(0xFF5D4B3C), ItemGrade.U),
         ShopItem("face_music", ItemCategory.FACE, "음표 신남", 350, Color(0xFF7AC2F0), Color(0xFFFF8A4C), ItemGrade.U),
         ShopItem("face_mustache", ItemCategory.FACE, "신사 콧수염", 400, Color(0xFF5D4B3C), Color(0xFF8D6E63), ItemGrade.U),
-        ShopItem("face_star", ItemCategory.FACE, "반짝반짝 별눈", 800, Color(0xFFFFD54F), Color(0xFF5D4B3C), ItemGrade.E),
         ShopItem("face_sleepy", ItemCategory.FACE, "졸린 콧방울", 400, Color(0xFFB3E5FC), Color(0xFFFFFFFF), ItemGrade.U),
+        ShopItem("face_star", ItemCategory.FACE, "반짝반짝 별눈", 800, Color(0xFFFFD54F), Color(0xFF5D4B3C), ItemGrade.E),
         ShopItem("face_heart", ItemCategory.FACE, "하트 뿅뿅", 800, Color(0xFFFF5C8D), Color(0xFFFFB3C6), ItemGrade.E),
         ShopItem("face_teary", ItemCategory.FACE, "초롱초롱 감동눈", 1600, Color(0xFF81D4FA), Color(0xFFFFFFFF), ItemGrade.L),
         ShopItem("face_sunglass", ItemCategory.FACE, "하트 선글라스", 1600, Color(0xFFFF4D79), Color(0xFFFFE082), ItemGrade.L),
-        // 캐릭터 특색 표정 5종
-        ShopItem("sig_face_shirokuma", ItemCategory.FACE, "시로쿠마 호호 입김", 800, Color(0xFFB3E5FC), Color(0xFFFFB7C5), ItemGrade.E, SumikkoCharacterId.SHIROKUMA),
-        ShopItem("sig_face_penguin", ItemCategory.FACE, "펭귄? 물음표 반짝눈", 1600, Color(0xFF81C784), Color(0xFFFFD54F), ItemGrade.L, SumikkoCharacterId.PENGUIN),
-        ShopItem("sig_face_tonkatsu", ItemCategory.FACE, "돈카츠 소스 냠냠", 800, Color(0xFF8D6E63), Color(0xFFFF8FAB), ItemGrade.E, SumikkoCharacterId.TONKATSU),
-        ShopItem("sig_face_neko", ItemCategory.FACE, "네코 다이아 눈망울", 1600, Color(0xFFFFD54F), Color(0xFFFF80AB), ItemGrade.L, SumikkoCharacterId.NEKO),
-        ShopItem("sig_face_tokage", ItemCategory.FACE, "토카게 오로라 별눈", 1600, Color(0xFF80DEEA), Color(0xFFE1BEE7), ItemGrade.L, SumikkoCharacterId.TOKAGE),
 
-        // =====================================================================
-        // 3. 원피스 (상+하의, OUTFIT — 공용 12 + 특색 5 = 17종)
-        // =====================================================================
+        // 3. 공용 원피스 (12종)
         ShopItem("outfit_craft_set", ItemCategory.OUTFIT, "스미코 공방 앞치마세트", 200, Color(0xFFFFF5E1), Color(0xFFC4A07B), ItemGrade.R),
         ShopItem("outfit_hawaiian_dress", ItemCategory.OUTFIT, "스미코섬 하와이안 원피스", 300, Color(0xFF9DE0C6), Color(0xFFFF8FAB), ItemGrade.U),
         ShopItem("outfit_antarctica_parka", ItemCategory.OUTFIT, "남극 탐험 털후드 파카", 400, Color(0xFFFF9A4B), Color(0xFFFFF8E7), ItemGrade.U),
@@ -216,16 +82,8 @@ object ShopCatalog {
         ShopItem("outfit_whale_suit", ItemCategory.OUTFIT, "하늘 고래 코스튬", 1600, Color(0xFF8DB9D9), Color(0xFFF5F8FA), ItemGrade.L),
         ShopItem("outfit_princess_dress", ItemCategory.OUTFIT, "핑크 리본 프린세스 원피스", 1600, Color(0xFFFFB7C5), Color(0xFFFFFFFF), ItemGrade.L),
         ShopItem("outfit_aurora_dress", ItemCategory.OUTFIT, "오로라 요정 원피스", 1600, Color(0xFFE1BEE7), Color(0xFFB3E5FC), ItemGrade.L),
-        // 캐릭터 특색 원피스 5종 (L 등급 최고급 시그니처!)
-        ShopItem("sig_outfit_shirokuma", ItemCategory.OUTFIT, "시로쿠마 눈꽃 여왕 드레스", 1600, Color(0xFFE3F2FD), Color(0xFFFFB7C5), ItemGrade.L, SumikkoCharacterId.SHIROKUMA),
-        ShopItem("sig_outfit_penguin", ItemCategory.OUTFIT, "펭귄? 에메랄드 왕자 예복", 1600, Color(0xFFA5D6A7), Color(0xFFFFD54F), ItemGrade.L, SumikkoCharacterId.PENGUIN),
-        ShopItem("sig_outfit_tonkatsu", ItemCategory.OUTFIT, "돈카츠 로열 셰프 정장", 1600, Color(0xFFFFF8E1), Color(0xFFFF7043), ItemGrade.L, SumikkoCharacterId.TONKATSU),
-        ShopItem("sig_outfit_neko", ItemCategory.OUTFIT, "네코 벨벳 리본 파티드레스", 1600, Color(0xFFFFCDD2), Color(0xFFFFD54F), ItemGrade.L, SumikkoCharacterId.NEKO),
-        ShopItem("sig_outfit_tokage", ItemCategory.OUTFIT, "토카게 심해 공주 드레스", 1600, Color(0xFF80DEEA), Color(0xFFE1BEE7), ItemGrade.L, SumikkoCharacterId.TOKAGE),
 
-        // =====================================================================
-        // 4. 상의 (TOP — 공용 12 + 특색 5 = 17종)
-        // =====================================================================
+        // 4. 공용 상의 (12종)
         ShopItem("top_bear_mtm", ItemCategory.TOP, "옐로우 스트라이프 셔츠", 100, Color(0xFFFFCC66), Color(0xFFFFFFFF), ItemGrade.N),
         ShopItem("top_striped_tee", ItemCategory.TOP, "마린 줄무늬 티", 100, Color(0xFFFFFFFF), Color(0xFF80CBC4), ItemGrade.N),
         ShopItem("top_crop_hoodie", ItemCategory.TOP, "민트 지퍼 점퍼", 200, Color(0xFF8CD2C0), Color(0xFFFFFFFF), ItemGrade.R),
@@ -238,16 +96,8 @@ object ShopCatalog {
         ShopItem("top_idol_jacket", ItemCategory.TOP, "아이돌 반짝이 자켓", 800, Color(0xFFCE93D8), Color(0xFFFFD54F), ItemGrade.E),
         ShopItem("top_princess_corset", ItemCategory.TOP, "프린세스 리본 탑", 1600, Color(0xFFFF80AB), Color(0xFFFFFFFF), ItemGrade.L),
         ShopItem("top_aurora_blouse", ItemCategory.TOP, "오로라 프릴 블라우스", 1600, Color(0xFFE1BEE7), Color(0xFFB3E5FC), ItemGrade.L),
-        // 캐릭터 특색 상의 5종
-        ShopItem("sig_top_shirokuma", ItemCategory.TOP, "시로쿠마 보자기 케이프", 800, Color(0xFFFFB5C8), Color(0xFFFFF8E7), ItemGrade.E, SumikkoCharacterId.SHIROKUMA),
-        ShopItem("sig_top_penguin", ItemCategory.TOP, "펭귄? 오이 패턴 니트", 800, Color(0xFFC5E1A5), Color(0xFF66BB6A), ItemGrade.E, SumikkoCharacterId.PENGUIN),
-        ShopItem("sig_top_tonkatsu", ItemCategory.TOP, "돈카츠 골드 턱시도", 1600, Color(0xFF5D4B3C), Color(0xFFFFD54F), ItemGrade.L, SumikkoCharacterId.TONKATSU),
-        ShopItem("sig_top_neko", ItemCategory.TOP, "네코 삼색 레이스 블라우스", 800, Color(0xFFFFF3E0), Color(0xFFD7A86E), ItemGrade.E, SumikkoCharacterId.NEKO),
-        ShopItem("sig_top_tokage", ItemCategory.TOP, "토카게 물결 진주 케이프", 1600, Color(0xFF90CAF9), Color(0xFFFFFFFF), ItemGrade.L, SumikkoCharacterId.TOKAGE),
 
-        // =====================================================================
-        // 5. 하의 (BOTTOM — 공용 12 + 특색 5 = 17종)
-        // =====================================================================
+        // 5. 공용 하의 (12종)
         ShopItem("bottom_ribbon_shorts", ItemCategory.BOTTOM, "카페 스트라이프 앞치마", 100, Color(0xFF9AD0EC), Color(0xFFFFFFFF), ItemGrade.N),
         ShopItem("bottom_polka_skirt", ItemCategory.BOTTOM, "도트 땡땡이 치마", 100, Color(0xFFFFF59D), Color(0xFFFFFFFF), ItemGrade.N),
         ShopItem("bottom_star_leggings", ItemCategory.BOTTOM, "별무늬 치마", 200, Color(0xFFCE93D8), Color(0xFFFFF59D), ItemGrade.R),
@@ -260,16 +110,8 @@ object ShopCatalog {
         ShopItem("bottom_mermaid_tail", ItemCategory.BOTTOM, "인어공주 비늘 치마", 800, Color(0xFF80DEEA), Color(0xFFCE93D8), ItemGrade.E),
         ShopItem("bottom_galaxy_skirt", ItemCategory.BOTTOM, "우주 은하수 치마", 1600, Color(0xFF3949AB), Color(0xFFFFF176), ItemGrade.L),
         ShopItem("bottom_aurora_tulle", ItemCategory.BOTTOM, "오로라 샤스커트", 1600, Color(0xFFB2EBF2), Color(0xFFF8BBD0), ItemGrade.L),
-        // 캐릭터 특색 하의 5종
-        ShopItem("sig_bottom_shirokuma", ItemCategory.BOTTOM, "시로쿠마 눈송이 샤치마", 1600, Color(0xFFE1F5FE), Color(0xFFFFFFFF), ItemGrade.L, SumikkoCharacterId.SHIROKUMA),
-        ShopItem("sig_bottom_penguin", ItemCategory.BOTTOM, "펭귄? 연잎 레이스 치마", 800, Color(0xFFA5D6A7), Color(0xFFFFF59D), ItemGrade.E, SumikkoCharacterId.PENGUIN),
-        ShopItem("sig_bottom_tonkatsu", ItemCategory.BOTTOM, "돈카츠 양배추 프릴치마", 800, Color(0xFFC8E6C9), Color(0xFFFF8FAB), ItemGrade.E, SumikkoCharacterId.TONKATSU),
-        ShopItem("sig_bottom_neko", ItemCategory.BOTTOM, "네코 발바닥 리본 치마", 1600, Color(0xFFFFE4EC), Color(0xFFFF80AB), ItemGrade.L, SumikkoCharacterId.NEKO),
-        ShopItem("sig_bottom_tokage", ItemCategory.BOTTOM, "토카게 물방울 요정 치마", 1600, Color(0xFFB3E5FC), Color(0xFF80DEEA), ItemGrade.L, SumikkoCharacterId.TOKAGE),
 
-        // =====================================================================
-        // 6. 신발 (SHOES — 공용 12 + 특색 5 = 17종)
-        // =====================================================================
+        // 6. 공용 신발 (12종)
         ShopItem("shoes_ugly", ItemCategory.SHOES, "파스텔 어글리 슈즈", 100, Color(0xFFFFFFFF), Color(0xFFB2DFDB), ItemGrade.N),
         ShopItem("shoes_bunny_slipper", ItemCategory.SHOES, "토끼 실내화", 100, Color(0xFFFFFFFF), Color(0xFFFFB3C6), ItemGrade.N),
         ShopItem("shoes_hightop", ItemCategory.SHOES, "핑크 하이탑", 200, Color(0xFFFFA6C1), Color(0xFFFFFFFF), ItemGrade.R),
@@ -282,16 +124,8 @@ object ShopCatalog {
         ShopItem("shoes_winged", ItemCategory.SHOES, "날개 운동화", 800, Color(0xFFFFE4EC), Color(0xFFFFFFFF), ItemGrade.E),
         ShopItem("shoes_glass_slipper", ItemCategory.SHOES, "신데렐라 유리구두", 1600, Color(0xFFB3E5FC), Color(0xFFFFFFFF), ItemGrade.L),
         ShopItem("shoes_maryjane", ItemCategory.SHOES, "반짝이 메리제인", 1600, Color(0xFFFF5C8D), Color(0xFFFFE082), ItemGrade.L),
-        // 캐릭터 특색 신발 5종
-        ShopItem("sig_shoes_shirokuma", ItemCategory.SHOES, "시로쿠마 곰발바닥 부츠", 800, Color(0xFFFFFDF7), Color(0xFFFFB7C5), ItemGrade.E, SumikkoCharacterId.SHIROKUMA),
-        ShopItem("sig_shoes_penguin", ItemCategory.SHOES, "펭귄? 황금 물갈퀴 슈즈", 800, Color(0xFFFFD54F), Color(0xFF81C784), ItemGrade.E, SumikkoCharacterId.PENGUIN),
-        ShopItem("sig_shoes_tonkatsu", ItemCategory.SHOES, "돈카츠 바삭 골드 로퍼", 1600, Color(0xFFE0B472), Color(0xFFFFE082), ItemGrade.L, SumikkoCharacterId.TONKATSU),
-        ShopItem("sig_shoes_neko", ItemCategory.SHOES, "네코 젤리 발바닥 구두", 1600, Color(0xFFFFCDD2), Color(0xFFFF80AB), ItemGrade.L, SumikkoCharacterId.NEKO),
-        ShopItem("sig_shoes_tokage", ItemCategory.SHOES, "토카게 반짝이 물결 구두", 1600, Color(0xFF81D4FA), Color(0xFFE1BEE7), ItemGrade.L, SumikkoCharacterId.TOKAGE),
 
-        // =====================================================================
-        // 7. 악세서리 (ACCESSORY — 공용 12 + 특색 5 = 17종)
-        // =====================================================================
+        // 7. 공용 악세서리 (12종)
         ShopItem("acc_pearl_necklace", ItemCategory.ACCESSORY, "진주 목걸이", 100, Color(0xFFFFFBF2), Color(0xFFE0D4C8), ItemGrade.N),
         ShopItem("acc_green_onion", ItemCategory.ACCESSORY, "대파 다발", 100, Color(0xFF66BB6A), Color(0xFFF5F5F5), ItemGrade.N),
         ShopItem("acc_heart_bag", ItemCategory.ACCESSORY, "하트 숄더백", 200, Color(0xFFFF80AB), Color(0xFFFFD54F), ItemGrade.R),
@@ -303,14 +137,290 @@ object ShopCatalog {
         ShopItem("acc_rubber_duck", ItemCategory.ACCESSORY, "고무오리 친구", 800, Color(0xFFFFEB3B), Color(0xFFFF9800), ItemGrade.E),
         ShopItem("acc_star_wand", ItemCategory.ACCESSORY, "별 요술봉", 800, Color(0xFFFFD54F), Color(0xFFFF80AB), ItemGrade.E),
         ShopItem("acc_royal_cape", ItemCategory.ACCESSORY, "로열 프린세스 망토", 1600, Color(0xFFFF70A6), Color(0xFFFFF8E1), ItemGrade.L),
-        ShopItem("acc_aurora_wings", ItemCategory.ACCESSORY, "오로라 나비 날개", 1600, Color(0xFFE1BEE7), Color(0xFF81D4FA), ItemGrade.L),
-        // 캐릭터 특색 악세서리 5종
-        ShopItem("sig_acc_shirokuma", ItemCategory.ACCESSORY, "시로쿠마 후로시키 보따리", 1600, Color(0xFFFFB5C8), Color(0xFFFFF8E7), ItemGrade.L, SumikkoCharacterId.SHIROKUMA),
-        ShopItem("sig_acc_penguin", ItemCategory.ACCESSORY, "펭귄? 황금 오이 스틱", 800, Color(0xFF66BB6A), Color(0xFFFFE082), ItemGrade.E, SumikkoCharacterId.PENGUIN),
-        ShopItem("sig_acc_tonkatsu", ItemCategory.ACCESSORY, "돈카츠 특제 소스병", 800, Color(0xFF8D6E63), Color(0xFFFF5252), ItemGrade.E, SumikkoCharacterId.TONKATSU),
-        ShopItem("sig_acc_neko", ItemCategory.ACCESSORY, "네코 고양이 캔 가방", 1600, Color(0xFFFFCDD2), Color(0xFFFFD54F), ItemGrade.L, SumikkoCharacterId.NEKO),
-        ShopItem("sig_acc_tokage", ItemCategory.ACCESSORY, "토카게 엄마 공룡 인형", 1600, Color(0xFF81D4FA), Color(0xFFFFF8E1), ItemGrade.L, SumikkoCharacterId.TOKAGE)
+        ShopItem("acc_aurora_wings", ItemCategory.ACCESSORY, "오로라 나비 날개", 1600, Color(0xFFE1BEE7), Color(0xFF81D4FA), ItemGrade.L)
     )
+
+    /**
+     * 캐릭터 테마별 전용 특색 아이템 (5개 테마 × 7개 카테고리 × 각 5종 = 175종!)
+     * 각 캐릭터의 상점에 들어가면 해당 캐릭터 테마만의 전용 5종이 최상단에 표시됩니다.
+     */
+    private val signatureItems: List<ShopItem> = buildList {
+        data class SigDef(val suffix: String, val name: String, val grade: ItemGrade, val price: Int, val c1: Color, val c2: Color)
+
+        fun addFamily(owner: SumikkoCharacterId, category: ItemCategory, defs: List<SigDef>) {
+            defs.forEach { d ->
+                add(
+                    ShopItem(
+                        id = "sig_${category.id}_${owner.id}_${d.suffix}",
+                        category = category,
+                        name = d.name,
+                        price = d.price,
+                        primaryColor = d.c1,
+                        secondaryColor = d.c2,
+                        grade = d.grade,
+                        signatureCharacterId = owner
+                    )
+                )
+            }
+        }
+
+        // ==================== 1. 시로쿠마 전용 (북극·온천·보자기·찻잔·눈꽃) ====================
+        addFamily(SumikkoCharacterId.SHIROKUMA, ItemCategory.HAT, listOf(
+            SigDef("1", "온천 접은 타월", ItemGrade.R, 200, Color(0xFFFFF8E7), Color(0xFFFFB7C5)),
+            SigDef("2", "따뜻한 찻잔 모자", ItemGrade.U, 350, Color(0xFFFFE4EC), Color(0xFF81C784)),
+            SigDef("3", "후로시키 도트 리본", ItemGrade.E, 800, Color(0xFFFFB5C8), Color(0xFFFFF8E7)),
+            SigDef("4", "북극 솜방울 털모자", ItemGrade.E, 800, Color(0xFFE3F2FD), Color(0xFFFFFFFF)),
+            SigDef("5", "눈꽃 여왕 다이아관", ItemGrade.L, 1600, Color(0xFFB3E5FC), Color(0xFFFFFFFF))
+        ))
+        addFamily(SumikkoCharacterId.SHIROKUMA, ItemCategory.FACE, listOf(
+            SigDef("1", "포근 발그레 볼", ItemGrade.R, 200, Color(0xFFFFB7C5), Color(0xFF5D4B3C)),
+            SigDef("2", "호호 하얀 입김", ItemGrade.U, 350, Color(0xFFB3E5FC), Color(0xFFFFB7C5)),
+            SigDef("3", "따끈 온천 황홀눈", ItemGrade.E, 800, Color(0xFFFF9EB5), Color(0xFFFFFFFF)),
+            SigDef("4", "북극 별빛 반짝눈", ItemGrade.E, 800, Color(0xFF81D4FA), Color(0xFFFFE082)),
+            SigDef("5", "눈의 여왕 크리스탈눈", ItemGrade.L, 1600, Color(0xFF4FC3F7), Color(0xFFFFFFFF))
+        ))
+        addFamily(SumikkoCharacterId.SHIROKUMA, ItemCategory.OUTFIT, listOf(
+            SigDef("1", "온천 유카타 가운", ItemGrade.R, 200, Color(0xFFFFF8E7), Color(0xFFFFB7C5)),
+            SigDef("2", "후로시키 도트 원피스", ItemGrade.U, 400, Color(0xFFFFB5C8), Color(0xFFFFF8E7)),
+            SigDef("3", "북극 곰돌이 털코트", ItemGrade.E, 800, Color(0xFFE3F2FD), Color(0xFFFFFFFF)),
+            SigDef("4", "딸기 티파티 드레스", ItemGrade.E, 800, Color(0xFFFFCDD2), Color(0xFFFFF59D)),
+            SigDef("5", "눈꽃 여왕 로열드레스", ItemGrade.L, 1600, Color(0xFFB3E5FC), Color(0xFFFFE4EC))
+        ))
+        addFamily(SumikkoCharacterId.SHIROKUMA, ItemCategory.TOP, listOf(
+            SigDef("1", "포근 크림 니트", ItemGrade.R, 200, Color(0xFFFFF8E7), Color(0xFFFFB7C5)),
+            SigDef("2", "후로시키 숄 케이프", ItemGrade.U, 350, Color(0xFFFFB5C8), Color(0xFFFFFFFF)),
+            SigDef("3", "따뜻한 찻집 앞치마탑", ItemGrade.E, 800, Color(0xFFFFE4EC), Color(0xFFFFCC80)),
+            SigDef("4", "북극 털카라 자켓", ItemGrade.E, 800, Color(0xFFBBDEFB), Color(0xFFFFFFFF)),
+            SigDef("5", "눈꽃 크리스탈 블라우스", ItemGrade.L, 1600, Color(0xFFE1F5FE), Color(0xFFFFD54F))
+        ))
+        addFamily(SumikkoCharacterId.SHIROKUMA, ItemCategory.BOTTOM, listOf(
+            SigDef("1", "도트 핑크 치마", ItemGrade.R, 200, Color(0xFFFFCDD2), Color(0xFFFFFFFF)),
+            SigDef("2", "포근 양털 스커트", ItemGrade.U, 350, Color(0xFFFFFDF7), Color(0xFFFFB7C5)),
+            SigDef("3", "온천 물결 랩치마", ItemGrade.E, 800, Color(0xFFB3E5FC), Color(0xFFFFFFFF)),
+            SigDef("4", "북극 오로라 플리츠", ItemGrade.E, 800, Color(0xFFC5CAE9), Color(0xFFB3E5FC)),
+            SigDef("5", "눈송이 여왕 샤치마", ItemGrade.L, 1600, Color(0xFFE1F5FE), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.SHIROKUMA, ItemCategory.SHOES, listOf(
+            SigDef("1", "폭신 곰 실내화", ItemGrade.R, 200, Color(0xFFFFFDF7), Color(0xFFFFB7C5)),
+            SigDef("2", "핑크 도트 양말슈즈", ItemGrade.U, 350, Color(0xFFFFB5C8), Color(0xFFFFFFFF)),
+            SigDef("3", "북극 곰발바닥 부츠", ItemGrade.E, 800, Color(0xFFFFF8E7), Color(0xFFFF8FAB)),
+            SigDef("4", "얼음 스케이트 슈즈", ItemGrade.E, 800, Color(0xFFB3E5FC), Color(0xFFFFFFFF)),
+            SigDef("5", "눈꽃 크리스탈 구두", ItemGrade.L, 1600, Color(0xFF81D4FA), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.SHIROKUMA, ItemCategory.ACCESSORY, listOf(
+            SigDef("1", "따뜻한 녹차 찻잔", ItemGrade.R, 200, Color(0xFFC8E6C9), Color(0xFFFFF8E7)),
+            SigDef("2", "핑크 손난로 포켓", ItemGrade.U, 350, Color(0xFFFFB7C5), Color(0xFFFFFFFF)),
+            SigDef("3", "후로시키 보따리", ItemGrade.E, 800, Color(0xFFFFB5C8), Color(0xFFFFF8E7)),
+            SigDef("4", "북극 목도리 머플러", ItemGrade.E, 800, Color(0xFFFF8FAB), Color(0xFFFFFFFF)),
+            SigDef("5", "눈꽃 얼음 요술봉", ItemGrade.L, 1600, Color(0xFF81D4FA), Color(0xFFFFFFFF))
+        ))
+
+        // ==================== 2. 펭귄? 전용 (오이·물음표·연잎·탐험가·캇파접시) ====================
+        addFamily(SumikkoCharacterId.PENGUIN, ItemCategory.HAT, listOf(
+            SigDef("1", "오이 슬라이스 핀", ItemGrade.R, 200, Color(0xFF81C784), Color(0xFFE8F5E9)),
+            SigDef("2", "물음표(?) 머리띠", ItemGrade.U, 350, Color(0xFFFFD54F), Color(0xFF66BB6A)),
+            SigDef("3", "연잎 우산 모자", ItemGrade.E, 800, Color(0xFF66BB6A), Color(0xFFA5D6A7)),
+            SigDef("4", "탐험가 쌍안경 모자", ItemGrade.E, 800, Color(0xFF90CAF9), Color(0xFFFFD54F)),
+            SigDef("5", "황금 캇파 접시왕관", ItemGrade.L, 1600, Color(0xFFFFD54F), Color(0xFF66BB6A))
+        ))
+        addFamily(SumikkoCharacterId.PENGUIN, ItemCategory.FACE, listOf(
+            SigDef("1", "갸우뚱 물음표 눈", ItemGrade.R, 200, Color(0xFF81C784), Color(0xFF5D4B3C)),
+            SigDef("2", "오이 마사지 팩", ItemGrade.U, 350, Color(0xFFA5D6A7), Color(0xFFE8F5E9)),
+            SigDef("3", "탐험가 돋보기 안경", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFFB3E5FC)),
+            SigDef("4", "에메랄드 반짝눈", ItemGrade.E, 800, Color(0xFF66BB6A), Color(0xFFFFF59D)),
+            SigDef("5", "황금 별빛 캇파눈", ItemGrade.L, 1600, Color(0xFFFFD54F), Color(0xFF4CAF50))
+        ))
+        addFamily(SumikkoCharacterId.PENGUIN, ItemCategory.OUTFIT, listOf(
+            SigDef("1", "오이 농부 작업복", ItemGrade.R, 200, Color(0xFFC5E1A5), Color(0xFF66BB6A)),
+            SigDef("2", "정글 탐험가 복장", ItemGrade.U, 400, Color(0xFFDCE775), Color(0xFF8D6E63)),
+            SigDef("3", "연못 캇파 코스튬", ItemGrade.E, 800, Color(0xFF81C784), Color(0xFFFFF59D)),
+            SigDef("4", "민트 음악가 정장", ItemGrade.E, 800, Color(0xFF80CBC4), Color(0xFFFFD54F)),
+            SigDef("5", "에메랄드 왕자 예복", ItemGrade.L, 1600, Color(0xFF66BB6A), Color(0xFFFFD54F))
+        ))
+        addFamily(SumikkoCharacterId.PENGUIN, ItemCategory.TOP, listOf(
+            SigDef("1", "오이 패턴 니트", ItemGrade.R, 200, Color(0xFFC5E1A5), Color(0xFF4CAF50)),
+            SigDef("2", "물음표 후드 케이프", ItemGrade.U, 350, Color(0xFFFFF59D), Color(0xFF66BB6A)),
+            SigDef("3", "연잎 프릴 셔츠", ItemGrade.E, 800, Color(0xFFA5D6A7), Color(0xFFFFFFFF)),
+            SigDef("4", "탐험가 포켓 조끼", ItemGrade.E, 800, Color(0xFFD7CCC8), Color(0xFF66BB6A)),
+            SigDef("5", "에메랄드 골드 자켓", ItemGrade.L, 1600, Color(0xFF4CAF50), Color(0xFFFFD54F))
+        ))
+        addFamily(SumikkoCharacterId.PENGUIN, ItemCategory.BOTTOM, listOf(
+            SigDef("1", "연두 도트 치마", ItemGrade.R, 200, Color(0xFFDCEDC8), Color(0xFF66BB6A)),
+            SigDef("2", "오이 줄무늬 앞치마", ItemGrade.U, 350, Color(0xFFA5D6A7), Color(0xFFFFFFFF)),
+            SigDef("3", "연잎 레이스 치마", ItemGrade.E, 800, Color(0xFF81C784), Color(0xFFFFF59D)),
+            SigDef("4", "물결 연못 플리츠", ItemGrade.E, 800, Color(0xFF80DEEA), Color(0xFFA5D6A7)),
+            SigDef("5", "에메랄드 샤스커트", ItemGrade.L, 1600, Color(0xFF66BB6A), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.PENGUIN, ItemCategory.SHOES, listOf(
+            SigDef("1", "노란 오리발 슈즈", ItemGrade.R, 200, Color(0xFFFFD54F), Color(0xFFFFA726)),
+            SigDef("2", "연잎 슬리퍼", ItemGrade.U, 350, Color(0xFF81C784), Color(0xFFFFFFFF)),
+            SigDef("3", "탐험가 등산화", ItemGrade.E, 800, Color(0xFF8D6E63), Color(0xFFFFD54F)),
+            SigDef("4", "민트 리본 로퍼", ItemGrade.E, 800, Color(0xFF80CBC4), Color(0xFFFFFFFF)),
+            SigDef("5", "황금 물갈퀴 부츠", ItemGrade.L, 1600, Color(0xFFFFD54F), Color(0xFF66BB6A))
+        ))
+        addFamily(SumikkoCharacterId.PENGUIN, ItemCategory.ACCESSORY, listOf(
+            SigDef("1", "싱싱한 오이 스틱", ItemGrade.R, 200, Color(0xFF66BB6A), Color(0xFFC8E6C9)),
+            SigDef("2", "탐험가 깃발", ItemGrade.U, 350, Color(0xFFFFEE58), Color(0xFF5D4B3C)),
+            SigDef("3", "연잎 우산", ItemGrade.E, 800, Color(0xFF66BB6A), Color(0xFFA5D6A7)),
+            SigDef("4", "황금 오이 요술봉", ItemGrade.E, 800, Color(0xFF66BB6A), Color(0xFFFFE082)),
+            SigDef("5", "에메랄드 요정 날개", ItemGrade.L, 1600, Color(0xFFA5D6A7), Color(0xFFFFE082))
+        ))
+
+        // ==================== 3. 돈카츠 전용 (바삭튀김·새우꼬리·소스·양배추·로열셰프) ====================
+        addFamily(SumikkoCharacterId.TONKATSU, ItemCategory.HAT, listOf(
+            SigDef("1", "양배추 잎 모자", ItemGrade.R, 200, Color(0xFFA5D6A7), Color(0xFFE8F5E9)),
+            SigDef("2", "새우튀김 꼬리 핀", ItemGrade.U, 350, Color(0xFFF3CA7A), Color(0xFFFF6F61)),
+            SigDef("3", "겨자 리본 베레모", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFF8D6E63)),
+            SigDef("4", "황금 셰프 토크", ItemGrade.E, 800, Color(0xFFFFF8E1), Color(0xFFFFB300)),
+            SigDef("5", "바삭 황금 로열왕관", ItemGrade.L, 1600, Color(0xFFF3CA7A), Color(0xFFFF6F61))
+        ))
+        addFamily(SumikkoCharacterId.TONKATSU, ItemCategory.FACE, listOf(
+            SigDef("1", "소스 콕 볼따구", ItemGrade.R, 200, Color(0xFF8D6E63), Color(0xFFFF8FAB)),
+            SigDef("2", "바삭 윙크 표정", ItemGrade.U, 350, Color(0xFFF3CA7A), Color(0xFF5D4B3C)),
+            SigDef("3", "냠냠 행복 미소", ItemGrade.E, 800, Color(0xFFFF8FAB), Color(0xFFFFD54F)),
+            SigDef("4", "황금 튀김 별눈", ItemGrade.E, 800, Color(0xFFFFCA28), Color(0xFF8D6E63)),
+            SigDef("5", "미슐랭 황금 셰프눈", ItemGrade.L, 1600, Color(0xFFFFB300), Color(0xFFFF6F61))
+        ))
+        addFamily(SumikkoCharacterId.TONKATSU, ItemCategory.OUTFIT, listOf(
+            SigDef("1", "도시락 피크닉복", ItemGrade.R, 200, Color(0xFFFFF3E0), Color(0xFFFF8A65)),
+            SigDef("2", "양배추 프릴 드레스", ItemGrade.U, 400, Color(0xFFC8E6C9), Color(0xFFFF8FAB)),
+            SigDef("3", "새우튀김 커플 잠옷", ItemGrade.E, 800, Color(0xFFF3CA7A), Color(0xFFFF6F61)),
+            SigDef("4", "황금 셰프 정장", ItemGrade.E, 800, Color(0xFFFFF8E1), Color(0xFFFF7043)),
+            SigDef("5", "바삭 황제 로열망토복", ItemGrade.L, 1600, Color(0xFFE0B472), Color(0xFFFF5252))
+        ))
+        addFamily(SumikkoCharacterId.TONKATSU, ItemCategory.TOP, listOf(
+            SigDef("1", "겨자 체크 셔츠", ItemGrade.R, 200, Color(0xFFFFE082), Color(0xFF8D6E63)),
+            SigDef("2", "소스 에이프런 탑", ItemGrade.U, 350, Color(0xFF8D6E63), Color(0xFFFFF8E1)),
+            SigDef("3", "새우 리본 블라우스", ItemGrade.E, 800, Color(0xFFFFCCBC), Color(0xFFFF6F61)),
+            SigDef("4", "황금 더블 셰프자켓", ItemGrade.E, 800, Color(0xFFFFFDF7), Color(0xFFFFCA28)),
+            SigDef("5", "바삭 골드 턱시도", ItemGrade.L, 1600, Color(0xFF5D4B3C), Color(0xFFFFD54F))
+        ))
+        addFamily(SumikkoCharacterId.TONKATSU, ItemCategory.BOTTOM, listOf(
+            SigDef("1", "겨자 도트 치마", ItemGrade.R, 200, Color(0xFFFFE082), Color(0xFFFFFFFF)),
+            SigDef("2", "양배추 프릴 치마", ItemGrade.U, 350, Color(0xFFC8E6C9), Color(0xFFFF8FAB)),
+            SigDef("3", "체크 도시락 앞치마", ItemGrade.E, 800, Color(0xFFFFAB91), Color(0xFFFFFFFF)),
+            SigDef("4", "황금 튀김옷 플리츠", ItemGrade.E, 800, Color(0xFFF3CA7A), Color(0xFFFF7043)),
+            SigDef("5", "로열 소스 벨벳치마", ItemGrade.L, 1600, Color(0xFF8D6E63), Color(0xFFFFD54F))
+        ))
+        addFamily(SumikkoCharacterId.TONKATSU, ItemCategory.SHOES, listOf(
+            SigDef("1", "바삭 크런치 슈즈", ItemGrade.R, 200, Color(0xFFE0B472), Color(0xFFFFF8E1)),
+            SigDef("2", "빨간 케첩 장화", ItemGrade.U, 350, Color(0xFFFF6F61), Color(0xFFFFFFFF)),
+            SigDef("3", "겨자 리본 구두", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFF8D6E63)),
+            SigDef("4", "셰프 키친 로퍼", ItemGrade.E, 800, Color(0xFF5D4B3C), Color(0xFFFFE082)),
+            SigDef("5", "황금 튀김 로열구두", ItemGrade.L, 1600, Color(0xFFFFCA28), Color(0xFFFF6F61))
+        ))
+        addFamily(SumikkoCharacterId.TONKATSU, ItemCategory.ACCESSORY, listOf(
+            SigDef("1", "특제 돈가스 소스병", ItemGrade.R, 200, Color(0xFF8D6E63), Color(0xFFFF5252)),
+            SigDef("2", "노란 겨자 튜브", ItemGrade.U, 350, Color(0xFFFFD54F), Color(0xFFFF6F61)),
+            SigDef("3", "포크 & 나이프 배지", ItemGrade.E, 800, Color(0xFFE0E0E0), Color(0xFFFFD54F)),
+            SigDef("4", "에비후라이 인형가방", ItemGrade.E, 800, Color(0xFFF3CA7A), Color(0xFFFF6F61)),
+            SigDef("5", "황금 프라이팬 요술봉", ItemGrade.L, 1600, Color(0xFFFFCA28), Color(0xFFFF6F61))
+        ))
+
+        // ==================== 4. 네코 전용 (생선·발바닥·고양이캔·삼색리본·벨벳파티) ====================
+        addFamily(SumikkoCharacterId.NEKO, ItemCategory.HAT, listOf(
+            SigDef("1", "파랑 생선 머리핀", ItemGrade.R, 200, Color(0xFF81D4FA), Color(0xFFFFFFFF)),
+            SigDef("2", "털실 뭉치 모자", ItemGrade.U, 350, Color(0xFFFFB3C6), Color(0xFFFFE082)),
+            SigDef("3", "삼색 고양이 베레모", ItemGrade.E, 800, Color(0xFFFFF4DC), Color(0xFFC89B6E)),
+            SigDef("4", "황금 생선 머리장식", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFF81D4FA)),
+            SigDef("5", "캣 프린세스 진주관", ItemGrade.L, 1600, Color(0xFFFF80AB), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.NEKO, ItemCategory.FACE, listOf(
+            SigDef("1", "수줍은 냥이 볼터치", ItemGrade.R, 200, Color(0xFFFFB7C5), Color(0xFF5D4B3C)),
+            SigDef("2", "생선 보고 군침 쏙", ItemGrade.U, 350, Color(0xFF81D4FA), Color(0xFFFF8FAB)),
+            SigDef("3", "애교 폭발 냥이눈", ItemGrade.E, 800, Color(0xFFFF80AB), Color(0xFFFFFFFF)),
+            SigDef("4", "반짝 고양이 별눈", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFFFF80AB)),
+            SigDef("5", "다이아 캣츠아이", ItemGrade.L, 1600, Color(0xFFFF4081), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.NEKO, ItemCategory.OUTFIT, listOf(
+            SigDef("1", "고양이 캔 앞치마복", ItemGrade.R, 200, Color(0xFFFFE4EC), Color(0xFFFF8FAB)),
+            SigDef("2", "삼색 패치 원피스", ItemGrade.U, 400, Color(0xFFFFF4DC), Color(0xFFC89B6E)),
+            SigDef("3", "핑크 젤리 잠옷", ItemGrade.E, 800, Color(0xFFFFCDD2), Color(0xFFFF80AB)),
+            SigDef("4", "고양이 메이드 드레스", ItemGrade.E, 800, Color(0xFFFFE4EC), Color(0xFFFFFFFF)),
+            SigDef("5", "벨벳 리본 파티드레스", ItemGrade.L, 1600, Color(0xFFFF80AB), Color(0xFFFFD54F))
+        ))
+        addFamily(SumikkoCharacterId.NEKO, ItemCategory.TOP, listOf(
+            SigDef("1", "생선 패턴 티셔츠", ItemGrade.R, 200, Color(0xFFE1F5FE), Color(0xFF64B5F6)),
+            SigDef("2", "방울 목걸이 케이프", ItemGrade.U, 350, Color(0xFFFFCDD2), Color(0xFFFFD54F)),
+            SigDef("3", "삼색 레이스 블라우스", ItemGrade.E, 800, Color(0xFFFFF3E0), Color(0xFFD7A86E)),
+            SigDef("4", "핑크 캣 후드 가디건", ItemGrade.E, 800, Color(0xFFFFB3C6), Color(0xFFFFFFFF)),
+            SigDef("5", "벨벳 골드 캣자켓", ItemGrade.L, 1600, Color(0xFFFF6B9D), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.NEKO, ItemCategory.BOTTOM, listOf(
+            SigDef("1", "털실 도트 치마", ItemGrade.R, 200, Color(0xFFFFE4EC), Color(0xFFFF80AB)),
+            SigDef("2", "생선 무늬 앞치마", ItemGrade.U, 350, Color(0xFFB3E5FC), Color(0xFFFFFFFF)),
+            SigDef("3", "삼색 체크 플리츠", ItemGrade.E, 800, Color(0xFFFFF4DC), Color(0xFFC89B6E)),
+            SigDef("4", "핑크 발바닥 리본치마", ItemGrade.E, 800, Color(0xFFFFCDD2), Color(0xFFFF6B9D)),
+            SigDef("5", "캣 프린세스 샤치마", ItemGrade.L, 1600, Color(0xFFFF80AB), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.NEKO, ItemCategory.SHOES, listOf(
+            SigDef("1", "말랑 젤리 실내화", ItemGrade.R, 200, Color(0xFFFFE4EC), Color(0xFFFF80AB)),
+            SigDef("2", "방울 달린 부츠", ItemGrade.U, 350, Color(0xFFFFF4DC), Color(0xFFFFD54F)),
+            SigDef("3", "삼색 캣 스니커즈", ItemGrade.E, 800, Color(0xFFFFE0B2), Color(0xFFC89B6E)),
+            SigDef("4", "핑크 리본 발레구두", ItemGrade.E, 800, Color(0xFFFFB3C6), Color(0xFFFFFFFF)),
+            SigDef("5", "다이아 젤리 유리구두", ItemGrade.L, 1600, Color(0xFFFF80AB), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.NEKO, ItemCategory.ACCESSORY, listOf(
+            SigDef("1", "황금 방울 목걸이", ItemGrade.R, 200, Color(0xFFFF80AB), Color(0xFFFFD54F)),
+            SigDef("2", "구운 생선 꼬치", ItemGrade.U, 350, Color(0xFF90CAF9), Color(0xFFE0B07B)),
+            SigDef("3", "고양이 캔 미니가방", ItemGrade.E, 800, Color(0xFFFFCDD2), Color(0xFFFFD54F)),
+            SigDef("4", "핑크 털실 낚시대", ItemGrade.E, 800, Color(0xFFFF80AB), Color(0xFFFFE082)),
+            SigDef("5", "캣 엔젤 핑크 날개", ItemGrade.L, 1600, Color(0xFFFFB3C6), Color(0xFFFFE082))
+        ))
+
+        // ==================== 5. 토카게 전용 (공룡·바다진주·물방울·엄마공룡·심해오로라) ====================
+        addFamily(SumikkoCharacterId.TOKAGE, ItemCategory.HAT, listOf(
+            SigDef("1", "물방울 머리핀", ItemGrade.R, 200, Color(0xFF81D4FA), Color(0xFFFFFFFF)),
+            SigDef("2", "아기 공룡 볏 모자", ItemGrade.U, 350, Color(0xFF6BBCE6), Color(0xFFB3E5FC)),
+            SigDef("3", "조개껍질 베레모", ItemGrade.E, 800, Color(0xFFE1BEE7), Color(0xFFFFF8E1)),
+            SigDef("4", "바다 불가사리 핀", ItemGrade.E, 800, Color(0xFFFFB7C5), Color(0xFFFFE082)),
+            SigDef("5", "심해 진주 여왕왕관", ItemGrade.L, 1600, Color(0xFF4FC3F7), Color(0xFFFFF8E1))
+        ))
+        addFamily(SumikkoCharacterId.TOKAGE, ItemCategory.FACE, listOf(
+            SigDef("1", "비밀스러운 미소", ItemGrade.R, 200, Color(0xFF81D4FA), Color(0xFF5D4B3C)),
+            SigDef("2", "물방울 송글 반짝", ItemGrade.U, 350, Color(0xFF4FC3F7), Color(0xFFFFFFFF)),
+            SigDef("3", "바다 진주 초롱눈", ItemGrade.E, 800, Color(0xFF80DEEA), Color(0xFFFFF8E1)),
+            SigDef("4", "공룡 별빛 반짝눈", ItemGrade.E, 800, Color(0xFF64B5F6), Color(0xFFE1BEE7)),
+            SigDef("5", "심해 오로라 보석눈", ItemGrade.L, 1600, Color(0xFF4DD0E1), Color(0xFFE1BEE7))
+        ))
+        addFamily(SumikkoCharacterId.TOKAGE, ItemCategory.OUTFIT, listOf(
+            SigDef("1", "물고기 잡이 멜빵복", ItemGrade.R, 200, Color(0xFFB3E5FC), Color(0xFF64B5F6)),
+            SigDef("2", "아기 공룡 잠옷", ItemGrade.U, 400, Color(0xFF81D4FA), Color(0xFFFFF8E1)),
+            SigDef("3", "바다 조개 인어드레스", ItemGrade.E, 800, Color(0xFF80DEEA), Color(0xFFF8BBD0)),
+            SigDef("4", "심해 별빛 원피스", ItemGrade.E, 800, Color(0xFF5C6BC0), Color(0xFF81D4FA)),
+            SigDef("5", "심해 공주 진주드레스", ItemGrade.L, 1600, Color(0xFF4DD0E1), Color(0xFFE1BEE7))
+        ))
+        addFamily(SumikkoCharacterId.TOKAGE, ItemCategory.TOP, listOf(
+            SigDef("1", "물결 스트라이프 티", ItemGrade.R, 200, Color(0xFFE1F5FE), Color(0xFF4FC3F7)),
+            SigDef("2", "공룡 발자국 케이프", ItemGrade.U, 350, Color(0xFF81D4FA), Color(0xFFFFFFFF)),
+            SigDef("3", "조개 프릴 블라우스", ItemGrade.E, 800, Color(0xFFB2EBF2), Color(0xFFFFCDD2)),
+            SigDef("4", "물결 진주 케이프", ItemGrade.E, 800, Color(0xFF90CAF9), Color(0xFFFFFFFF)),
+            SigDef("5", "심해 오로라 자켓", ItemGrade.L, 1600, Color(0xFF4FC3F7), Color(0xFFE1BEE7))
+        ))
+        addFamily(SumikkoCharacterId.TOKAGE, ItemCategory.BOTTOM, listOf(
+            SigDef("1", "물방울 도트 치마", ItemGrade.R, 200, Color(0xFFB3E5FC), Color(0xFFFFFFFF)),
+            SigDef("2", "조개 무늬 앞치마", ItemGrade.U, 350, Color(0xFF80DEEA), Color(0xFFFFF8E1)),
+            SigDef("3", "바다 물결 플리츠", ItemGrade.E, 800, Color(0xFF64B5F6), Color(0xFFE1F5FE)),
+            SigDef("4", "진주 레이스 치마", ItemGrade.E, 800, Color(0xFFB2EBF2), Color(0xFFE1BEE7)),
+            SigDef("5", "심해 오로라 샤치마", ItemGrade.L, 1600, Color(0xFF4DD0E1), Color(0xFFFFCDD2))
+        ))
+        addFamily(SumikkoCharacterId.TOKAGE, ItemCategory.SHOES, listOf(
+            SigDef("1", "하늘 물방울 장화", ItemGrade.R, 200, Color(0xFF81D4FA), Color(0xFFFFFFFF)),
+            SigDef("2", "공룡 발바닥 슈즈", ItemGrade.U, 350, Color(0xFF6BBCE6), Color(0xFFFFF8E1)),
+            SigDef("3", "조개 리본 샌들", ItemGrade.E, 800, Color(0xFFB2EBF2), Color(0xFFFFB7C5)),
+            SigDef("4", "진주 스트랩 구두", ItemGrade.E, 800, Color(0xFF90CAF9), Color(0xFFFFFFFF)),
+            SigDef("5", "심해 크리스탈 구두", ItemGrade.L, 1600, Color(0xFF4DD0E1), Color(0xFFE1BEE7))
+        ))
+        addFamily(SumikkoCharacterId.TOKAGE, ItemCategory.ACCESSORY, listOf(
+            SigDef("1", "파랑 물고기 낚시백", ItemGrade.R, 200, Color(0xFF81D4FA), Color(0xFFFFE082)),
+            SigDef("2", "진주 조개 숄더백", ItemGrade.U, 350, Color(0xFFE1BEE7), Color(0xFFFFF8E1)),
+            SigDef("3", "엄마 공룡 미니인형", ItemGrade.E, 800, Color(0xFF81D4FA), Color(0xFFFFF8E1)),
+            SigDef("4", "바다 물방울 요술봉", ItemGrade.E, 800, Color(0xFF4FC3F7), Color(0xFFFFE082)),
+            SigDef("5", "심해 오로라 지느러미날개", ItemGrade.L, 1600, Color(0xFF80DEEA), Color(0xFFE1BEE7))
+        ))
+    }
+
+    val items: List<ShopItem> = generalItems + signatureItems
 
     fun characterById(id: SumikkoCharacterId): SumikkoCharacter =
         characters.first { it.id == id }
@@ -323,14 +433,15 @@ object ShopCatalog {
 
     /**
      * 특정 캐릭터의 상점에 표시할 카테고리별 아이템 목록:
-     * 1) 해당 캐릭터의 시그니처 특색 아이템을 최상단에 배치
-     * 2) 나머지는 등급(N -> R -> U -> E -> L) 및 가격 오름차순 정렬
+     * - 공용 아이템 12종 + 해당 캐릭터 테마 전용 아이템 5종만 필터링하여 표시 (다른 캐릭터 전용 아이템은 숨김!)
+     * - 해당 캐릭터 전용 5종을 최상단에 배치하고, 이후 공용 아이템을 등급/가격 순 정렬
      */
     fun itemsForCharacterShop(category: ItemCategory, characterId: SumikkoCharacterId): List<ShopItem> {
+        val theme = signatureThemeOf(characterId)
         return items
-            .filter { it.category == category }
+            .filter { it.category == category && (it.signatureCharacterId == null || it.signatureCharacterId == theme) }
             .sortedWith(
-                compareByDescending<ShopItem> { it.signatureCharacterId == characterId }
+                compareByDescending<ShopItem> { it.signatureCharacterId == theme }
                     .thenBy { it.grade.ordinal }
                     .thenBy { it.price }
             )

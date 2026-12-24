@@ -286,7 +286,7 @@ fun CharacterDetailScreen(
 
                                 ShopItemCard(
                                     item = item,
-                                    isSignatureMatch = item.signatureCharacterId == characterId,
+                                    isSignatureMatch = item.signatureCharacterId == ShopCatalog.signatureThemeOf(characterId),
                                     isOwned = isOwned,
                                     isEquipped = isEquipped,
                                     onClick = {
@@ -414,11 +414,19 @@ private fun ShopItemCard(
                             .size(18.dp)
                     )
                 } else if (isSignatureMatch) {
-                    Text(
-                        text = "⭐",
-                        fontSize = 12.sp,
-                        modifier = Modifier.align(Alignment.TopEnd)
-                    )
+                    Surface(
+                        modifier = Modifier.align(Alignment.TopEnd),
+                        shape = RoundedCornerShape(6.dp),
+                        color = SumikkoCoinGold
+                    ) {
+                        Text(
+                            text = "전용",
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = SumikkoBrown,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                        )
+                    }
                 }
             }
 

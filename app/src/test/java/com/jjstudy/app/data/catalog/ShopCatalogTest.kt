@@ -2,24 +2,32 @@ package com.jjstudy.app.data.catalog
 
 import com.jjstudy.app.domain.model.ItemCategory
 import com.jjstudy.app.domain.model.ItemGrade
+import com.jjstudy.app.domain.model.SumikkoCharacterId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ShopCatalogTest {
 
     @Test
-    fun `catalog contains 16 sumikko characters and 119 shop items across 7 categories with valid grade pricing`() {
+    fun `each character sees 12 general plus 5 distinct exclusive items per category`() {
         assertEquals(16, ShopCatalog.characters.size)
         assertEquals(7, ItemCategory.entries.size)
-        assertEquals(119, ShopCatalog.items.size)
+        // 84 general + (5 themes * 7 categories * 5 exclusive = 175) = 259 items
+        assertEquals(259, ShopCatalog.items.size)
 
         ItemCategory.entries.forEach { category ->
-            val items = ShopCatalog.itemsByCategory(category)
-            assertEquals("Category $category should have 17 items (12 general + 5 signature)", 17, items.size)
-            val signatureCount = items.count { it.signatureCharacterId != null }
-            assertEquals("Category $category should have 5 character signature items", 5, signatureCount)
-            items.forEach { item ->
+            val shiroHats = ShopCatalog.itemsForCharacterShop(category, SumikkoCharacterId.SHIROKUMA)
+            val pengHats = ShopCatalog.itemsForCharacterShop(category, SumikkoCharacterId.PENGUIN)
+            assertEquals(17, shiroHats.size)
+            assertEquals(17, pengHats.size)
+            assertEquals(5, shiroHats.count { it.signatureCharacterId != null })
+            assertEquals(5, pengHats.count { it.signatureCharacterId != null })
+            // Top exclusive items must be genuinely different between characters!
+            assertNotEquals(shiroHats.first().id, pengHats.first().id)
+
+            shiroHats.forEach { item ->
                 val expectedRange = when (item.grade) {
                     ItemGrade.N -> 100..100
                     ItemGrade.R -> 200..200
