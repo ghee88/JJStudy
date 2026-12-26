@@ -292,13 +292,16 @@ fun HanjaMockExamScreen(
                                 )
                             }
                             if (currentQuestion != null) {
+                                val partPrefix = if (questions.size >= 100) {
+                                    if (currentIndex < 50) "[1부] " else "[2부] "
+                                } else ""
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
                                     color = palette.secondaryContainer,
                                     border = BorderStroke(1.2.dp, palette.secondaryAccent)
                                 ) {
                                     Text(
-                                        text = currentQuestion.type.badge,
+                                        text = "$partPrefix${currentQuestion.type.badge}",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = palette.textPrimary,

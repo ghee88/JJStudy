@@ -2,6 +2,7 @@ package com.jjstudy.app.domain.hanja
 
 import com.jjstudy.app.domain.model.HanjaEntry
 import com.jjstudy.app.domain.model.HanjaGrade
+import com.jjstudy.app.domain.model.HanjaMockQuestionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -67,16 +68,38 @@ class HanjaMockExamGeneratorTest {
     fun `grade 5B matches official Daehan Geomjeonghoe 1-50 structure`() {
         val questions = HanjaMockExamGenerator.generate(sampleEntries, HanjaGrade.GRADE_5B, Random(42))
         assertEquals(50, questions.size)
-        // 1~10: 훈음, 11~20: 한자, 21~26: 물음, 27~31: 어휘독음, 32~34: 어휘뜻, 35~38: 낱말한자, 39~44: 밑줄독음, 45~50: 밑줄한자
-        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.MEANING_SOUND, questions[0].type)
-        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.FIND_HANJA, questions[10].type)
-        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.GENERAL_QUESTION, questions[20].type)
-        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.VOCAB_READING, questions[26].type)
-        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.VOCAB_MEANING, questions[31].type)
-        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.WORD_TO_HANJA, questions[34].type)
-        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.SENTENCE_READING, questions[38].type)
-        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.SENTENCE_TO_HANJA, questions[44].type)
+        assertEquals(HanjaMockQuestionType.MEANING_SOUND, questions[0].type)
+        assertEquals(HanjaMockQuestionType.FIND_HANJA, questions[10].type)
+        assertEquals(HanjaMockQuestionType.GENERAL_QUESTION, questions[20].type)
+        assertEquals(HanjaMockQuestionType.VOCAB_READING, questions[26].type)
+        assertEquals(HanjaMockQuestionType.VOCAB_MEANING, questions[31].type)
+        assertEquals(HanjaMockQuestionType.WORD_TO_HANJA, questions[34].type)
+        assertEquals(HanjaMockQuestionType.SENTENCE_READING, questions[38].type)
+        assertEquals(HanjaMockQuestionType.SENTENCE_TO_HANJA, questions[44].type)
         assertTrue(questions[38].hasSentence)
         assertTrue(questions[44].hasSentence)
+    }
+
+    @Test
+    fun `all 9 grades match verified Daehan Geomjeonghoe question counts and specialized types`() {
+        assertEquals(25, HanjaGrade.GRADE_8.mockQuestionCount)
+        assertEquals(25, HanjaGrade.GRADE_7.mockQuestionCount)
+        assertEquals(50, HanjaGrade.GRADE_6.mockQuestionCount)
+        assertEquals(50, HanjaGrade.GRADE_5B.mockQuestionCount)
+        assertEquals(100, HanjaGrade.GRADE_5.mockQuestionCount)
+        assertEquals(100, HanjaGrade.GRADE_4B.mockQuestionCount)
+        assertEquals(100, HanjaGrade.GRADE_4.mockQuestionCount)
+        assertEquals(100, HanjaGrade.GRADE_3B.mockQuestionCount)
+        assertEquals(100, HanjaGrade.GRADE_3.mockQuestionCount)
+
+        val q8 = HanjaMockExamGenerator.generate(sampleEntries, HanjaGrade.GRADE_8, Random(42))
+        assertEquals(HanjaMockQuestionType.PICTURE_HANJA, q8[0].type)
+
+        val q4b = HanjaMockExamGenerator.generate(sampleEntries, HanjaGrade.GRADE_4B, Random(42))
+        assertTrue(q4b.any { it.type == HanjaMockQuestionType.FOUR_CHAR_IDIOM })
+
+        val q3 = HanjaMockExamGenerator.generate(sampleEntries, HanjaGrade.GRADE_3, Random(42))
+        assertTrue(q3.any { it.type == HanjaMockQuestionType.FOUR_CHAR_IDIOM })
+        assertTrue(q3.any { it.type == HanjaMockQuestionType.ABBREVIATED_HANJA })
     }
 }

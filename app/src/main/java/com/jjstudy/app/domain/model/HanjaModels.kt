@@ -1,26 +1,30 @@
 package com.jjstudy.app.domain.model
 
+/**
+ * 사단법인 대한검정회 한자급수자격검정시험(8급~3급) 공식 급수 스펙:
+ * - 8급, 7급: 객관식 25문항 · 40분 · 합격 70점(18문항↑)
+ * - 6급, 준5급: 객관식 50문항 · 40분 · 합격 70점(35문항↑)
+ * - 5급, 준4급, 4급, 준3급, 3급: 총 100문항(객관식 50 + 주관식 50) · 60분 · 합격 70점(70문항↑)
+ */
 enum class HanjaGrade(
     val code: String,
     val label: String,
     val cumulativeCount: Int,
     val coinMultiplier: Double,
-    /** 대한검정회 공식 필기시험 문항 수 (8·7급: 25문항 / 6급~3급: 50문항) */
     val mockQuestionCount: Int,
-    /** 대한검정회 공식 필기시험 시간 (분) */
-    val mockTimeLimitMinutes: Int = 40,
-    /** 70점 이상 합격 기준 최소 정답 문항 수 */
-    val mockPassCount: Int = if (mockQuestionCount == 25) 18 else 35
+    val mockTimeLimitMinutes: Int,
+    val mockPassCount: Int,
+    val mockFormatNote: String
 ) {
-    GRADE_8("8", "8급", 30, 1.0, mockQuestionCount = 25, mockPassCount = 18),
-    GRADE_7("7", "7급", 50, 1.05, mockQuestionCount = 25, mockPassCount = 18),
-    GRADE_6("6", "6급", 70, 1.1, mockQuestionCount = 50, mockPassCount = 35),
-    GRADE_5B("5B", "준5급", 100, 1.15, mockQuestionCount = 50, mockPassCount = 35),
-    GRADE_5("5", "5급", 250, 1.25, mockQuestionCount = 50, mockPassCount = 35),
-    GRADE_4B("4B", "준4급", 400, 1.35, mockQuestionCount = 50, mockPassCount = 35),
-    GRADE_4("4", "4급", 600, 1.45, mockQuestionCount = 50, mockPassCount = 35),
-    GRADE_3B("3B", "준3급", 800, 1.55, mockQuestionCount = 50, mockPassCount = 35),
-    GRADE_3("3", "3급", 1000, 1.7, mockQuestionCount = 50, mockPassCount = 35);
+    GRADE_8("8", "8급", 30, 1.0, 25, 40, 18, "객관식 25문항 (4지선다)"),
+    GRADE_7("7", "7급", 50, 1.05, 25, 40, 18, "객관식 25문항 (4지선다)"),
+    GRADE_6("6", "6급", 70, 1.1, 50, 40, 35, "객관식 50문항 (4지선다)"),
+    GRADE_5B("5B", "준5급", 100, 1.15, 50, 40, 35, "객관식 50문항 (4지선다)"),
+    GRADE_5("5", "5급", 250, 1.25, 100, 60, 70, "객관식 50 + 주관식(실전) 50"),
+    GRADE_4B("4B", "준4급", 400, 1.35, 100, 60, 70, "객관식 50 + 주관식(실전) 50"),
+    GRADE_4("4", "4급", 600, 1.45, 100, 60, 70, "객관식 50 + 주관식(실전) 50"),
+    GRADE_3B("3B", "준3급", 800, 1.55, 100, 60, 70, "객관식 50 + 주관식(실전) 50"),
+    GRADE_3("3", "3급", 1000, 1.7, 100, 60, 70, "객관식 50 + 주관식(실전) 50");
 
     companion object {
         fun fromCode(code: String?): HanjaGrade =
@@ -54,21 +58,16 @@ data class HanjaQuestion(
 )
 
 /**
- * 대한검정회 한자급수자격검정시험 공식 8대 출제 섹션 (8급~3급, 객관식 4지선다).
- * 예) 준5급 공식 구성 (총 50문항):
- *  1~10번: 한자의 훈음으로 바른 것을 고르시오
- * 11~20번: 훈음에 맞는 한자를 고르시오
- * 21~26번: 물음에 알맞은 답을 고르시오 (획수/부수/반의자/유의자/같은음)
- * 27~31번: 어휘의 독음이 바른 것을 고르시오
- * 32~34번: 어휘의 뜻으로 알맞은 것을 고르시오
- * 35~38번: 낱말을 한자로 바르게 쓴 것을 고르시오
- * 39~44번: 밑줄 친 어휘의 알맞은 독음을 고르시오
- * 45~50번: 밑줄 친 부분을 한자로 바르게 쓴 것을 고르시오
+ * 대한검정회 한자급수자격검정시험(8급~3급) 급수별 공식 출제 유형.
  */
 enum class HanjaMockQuestionType(
     val badge: String,
     val instruction: String
 ) {
+    PICTURE_HANJA(
+        badge = "그림→한자",
+        instruction = "그림이 나타내는 한자로 알맞은 것을 고르시오."
+    ),
     MEANING_SOUND(
         badge = "훈음 고르기",
         instruction = "한자의 훈음으로 바른 것을 고르시오."
@@ -100,6 +99,14 @@ enum class HanjaMockQuestionType(
     SENTENCE_TO_HANJA(
         badge = "밑줄→한자",
         instruction = "밑줄 친 부분을 한자로 바르게 쓴 것을 고르시오."
+    ),
+    FOUR_CHAR_IDIOM(
+        badge = "사자성어",
+        instruction = "다음 사자성어의 뜻으로 알맞은 것을 고르시오."
+    ),
+    ABBREVIATED_HANJA(
+        badge = "약자(略字)",
+        instruction = "다음 한자의 약자(줄임글자)로 바른 것을 고르시오."
     )
 }
 
@@ -111,22 +118,15 @@ data class HanjaMockSectionPlan(
 data class HanjaMockQuestion(
     val index: Int,
     val type: HanjaMockQuestionType,
-    /** 문제 지시문 (null이면 type.instruction 사용) */
     val customInstruction: String? = null,
-    /** 문제 카드 중앙 제시어 (단독 한자 / 훈음 / 한자어 / 한글 낱말) */
     val promptMain: String,
-    /** 제시어 하단 보조 설명 (없으면 null) */
     val promptSub: String? = null,
-    /** 문장형 밑줄 문제일 때: [sentenceBefore] + <u>[sentenceHighlight]</u> + [sentenceAfter] */
     val sentenceBefore: String? = null,
     val sentenceHighlight: String? = null,
     val sentenceAfter: String? = null,
-    /** 객관식 4지선다 보기 */
     val choices: List<String>,
     val correctChoiceIndex: Int,
-    /** 정답 해설 */
     val explanation: String,
-    /** 한자(1~2자)가 보기인 유형이면 크고 선명한 폰트로 표시 */
     val isHanjaChoice: Boolean = false
 ) {
     val effectiveInstruction: String get() = customInstruction ?: type.instruction

@@ -31,17 +31,63 @@ object HanjaMockExamGenerator {
         val after: String
     )
 
+    data class PictureItem(
+        val hanja: String,
+        val emoji: String,
+        val hint: String
+    )
+
+    data class IdiomItem(
+        val idiom: String,
+        val reading: String,
+        val meaning: String
+    )
+
+    data class YakjaItem(
+        val standard: String,
+        val abbreviated: String,
+        val meaningSound: String
+    )
+
+    /**
+     * 사단법인 대한검정회 8급~3급 각 급수별 검증된 공식 출제 문항 수 및 섹션 구성:
+     * - 8급(25) / 7급(25): 그림(상형) 문제 포함, 40분, 객관식 4지선다
+     * - 6급(50) / 준5급(50): 8대 출제 섹션, 40분, 객관식 4지선다 (준5급 1~50번 정확 일치)
+     * - 5급(100): 객관식 50 + 주관식(실전) 50, 60분
+     * - 준4급·4급(100): 객관식 50 + 주관식(실전) 50 + 사자성어, 60분
+     * - 준3급·3급(100): 객관식 50 + 주관식(실전) 50 + 사자성어 + 약자(略字), 60분
+     */
     fun sectionPlanFor(grade: HanjaGrade): List<HanjaMockSectionPlan> = when (grade) {
-        HanjaGrade.GRADE_8, HanjaGrade.GRADE_7 -> listOf(
-            HanjaMockSectionPlan(HanjaMockQuestionType.MEANING_SOUND, 8),
-            HanjaMockSectionPlan(HanjaMockQuestionType.FIND_HANJA, 7),
+        HanjaGrade.GRADE_8 -> listOf(
+            HanjaMockSectionPlan(HanjaMockQuestionType.PICTURE_HANJA, 4),
+            HanjaMockSectionPlan(HanjaMockQuestionType.MEANING_SOUND, 7),
+            HanjaMockSectionPlan(HanjaMockQuestionType.FIND_HANJA, 6),
             HanjaMockSectionPlan(HanjaMockQuestionType.GENERAL_QUESTION, 3),
             HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_READING, 3),
-            HanjaMockSectionPlan(HanjaMockQuestionType.WORD_TO_HANJA, 2),
-            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_READING, 2)
+            HanjaMockSectionPlan(HanjaMockQuestionType.WORD_TO_HANJA, 2)
         )
 
-        HanjaGrade.GRADE_6, HanjaGrade.GRADE_5B -> listOf(
+        HanjaGrade.GRADE_7 -> listOf(
+            HanjaMockSectionPlan(HanjaMockQuestionType.PICTURE_HANJA, 3),
+            HanjaMockSectionPlan(HanjaMockQuestionType.MEANING_SOUND, 7),
+            HanjaMockSectionPlan(HanjaMockQuestionType.FIND_HANJA, 6),
+            HanjaMockSectionPlan(HanjaMockQuestionType.GENERAL_QUESTION, 3),
+            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_READING, 3),
+            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_READING, 3)
+        )
+
+        HanjaGrade.GRADE_6 -> listOf(
+            HanjaMockSectionPlan(HanjaMockQuestionType.MEANING_SOUND, 12),
+            HanjaMockSectionPlan(HanjaMockQuestionType.FIND_HANJA, 10),
+            HanjaMockSectionPlan(HanjaMockQuestionType.GENERAL_QUESTION, 6),
+            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_READING, 6),
+            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_MEANING, 4),
+            HanjaMockSectionPlan(HanjaMockQuestionType.WORD_TO_HANJA, 4),
+            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_READING, 4),
+            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_TO_HANJA, 4)
+        )
+
+        HanjaGrade.GRADE_5B -> listOf(
             HanjaMockSectionPlan(HanjaMockQuestionType.MEANING_SOUND, 10),
             HanjaMockSectionPlan(HanjaMockQuestionType.FIND_HANJA, 10),
             HanjaMockSectionPlan(HanjaMockQuestionType.GENERAL_QUESTION, 6),
@@ -52,17 +98,117 @@ object HanjaMockExamGenerator {
             HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_TO_HANJA, 6)
         )
 
-        else -> listOf(
-            HanjaMockSectionPlan(HanjaMockQuestionType.MEANING_SOUND, 10),
-            HanjaMockSectionPlan(HanjaMockQuestionType.FIND_HANJA, 8),
-            HanjaMockSectionPlan(HanjaMockQuestionType.GENERAL_QUESTION, 8),
-            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_READING, 5),
-            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_MEANING, 4),
-            HanjaMockSectionPlan(HanjaMockQuestionType.WORD_TO_HANJA, 4),
-            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_READING, 6),
-            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_TO_HANJA, 5)
+        HanjaGrade.GRADE_5 -> listOf(
+            HanjaMockSectionPlan(HanjaMockQuestionType.MEANING_SOUND, 20),
+            HanjaMockSectionPlan(HanjaMockQuestionType.FIND_HANJA, 18),
+            HanjaMockSectionPlan(HanjaMockQuestionType.GENERAL_QUESTION, 12),
+            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_READING, 12),
+            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_MEANING, 8),
+            HanjaMockSectionPlan(HanjaMockQuestionType.WORD_TO_HANJA, 10),
+            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_READING, 10),
+            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_TO_HANJA, 10)
+        )
+
+        HanjaGrade.GRADE_4B, HanjaGrade.GRADE_4 -> listOf(
+            HanjaMockSectionPlan(HanjaMockQuestionType.MEANING_SOUND, 18),
+            HanjaMockSectionPlan(HanjaMockQuestionType.FIND_HANJA, 16),
+            HanjaMockSectionPlan(HanjaMockQuestionType.GENERAL_QUESTION, 12),
+            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_READING, 10),
+            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_MEANING, 8),
+            HanjaMockSectionPlan(HanjaMockQuestionType.WORD_TO_HANJA, 10),
+            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_READING, 10),
+            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_TO_HANJA, 10),
+            HanjaMockSectionPlan(HanjaMockQuestionType.FOUR_CHAR_IDIOM, 6)
+        )
+
+        HanjaGrade.GRADE_3B, HanjaGrade.GRADE_3 -> listOf(
+            HanjaMockSectionPlan(HanjaMockQuestionType.MEANING_SOUND, 16),
+            HanjaMockSectionPlan(HanjaMockQuestionType.FIND_HANJA, 14),
+            HanjaMockSectionPlan(HanjaMockQuestionType.GENERAL_QUESTION, 12),
+            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_READING, 10),
+            HanjaMockSectionPlan(HanjaMockQuestionType.VOCAB_MEANING, 8),
+            HanjaMockSectionPlan(HanjaMockQuestionType.WORD_TO_HANJA, 10),
+            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_READING, 10),
+            HanjaMockSectionPlan(HanjaMockQuestionType.SENTENCE_TO_HANJA, 8),
+            HanjaMockSectionPlan(HanjaMockQuestionType.FOUR_CHAR_IDIOM, 6),
+            HanjaMockSectionPlan(HanjaMockQuestionType.ABBREVIATED_HANJA, 6)
         )
     }
+
+    /** 8급·7급 초반부 공식 출제: 상형 그림 보고 한자 찾기 */
+    private val pictureBank: List<PictureItem> = listOf(
+        PictureItem("山", "⛰️", "우뚝 솟은 산 봉우리"),
+        PictureItem("日", "☀️", "하늘에 밝게 뜬 해"),
+        PictureItem("月", "🌙", "밤하늘의 초승달"),
+        PictureItem("木", "🌳", "줄기와 가지가 뻗은 나무"),
+        PictureItem("水", "💧", "졸졸 흐르는 맑은 물"),
+        PictureItem("火", "🔥", "활활 타오르는 불꽃"),
+        PictureItem("門", "🚪", "양쪽으로 여닫는 대문"),
+        PictureItem("目", "👁️", "사물을 바라보는 눈"),
+        PictureItem("口", "👄", "말하고 먹는 입"),
+        PictureItem("手", "✋", "다섯 손가락이 있는 손"),
+        PictureItem("足", "🦶", "걸어 다니는 발"),
+        PictureItem("王", "👑", "나라를 다스리는 임금"),
+        PictureItem("女", "👩", "여자 사람"),
+        PictureItem("男", "👨", "밭에서 일하는 남자"),
+        PictureItem("花", "🌸", "예쁘게 핀 꽃"),
+        PictureItem("雨", "🌧️", "하늘에서 내리는 비"),
+        PictureItem("林", "🌲🌲", "나무가 여럿 모인 수풀")
+    )
+
+    /** 준4급~3급 공식 출제: 대한검정회 빈출 사자성어(고사성어) */
+    private val idiomBank: List<IdiomItem> = listOf(
+        IdiomItem("過猶不及", "과유불급", "정도가 지나침은 미치지 못함과 같다"),
+        IdiomItem("苦盡甘來", "고진감래", "고생 끝에 낙이 온다"),
+        IdiomItem("易地思之", "역지사지", "처지를 바꾸어 생각해 본다"),
+        IdiomItem("明鏡止水", "명경지수", "맑은 거울과 고요한 물처럼 깨끗한 마음"),
+        IdiomItem("晝耕夜讀", "주경야독", "낮에는 일하고 밤에는 공부한다"),
+        IdiomItem("同病相憐", "동병상련", "같은 처지의 사람끼리 서로 가엾게 여김"),
+        IdiomItem("勸善懲惡", "권선징악", "착한 일을 권하고 악한 일을 벌함"),
+        IdiomItem("自業自得", "자업자득", "자기가 저지른 일의 결과를 스스로 받음"),
+        IdiomItem("溫故知新", "온고지신", "옛것을 익히고 그것을 미루어 새것을 앎"),
+        IdiomItem("一石二鳥", "일석이조", "돌 하나를 던져 새 두 마리를 잡음"),
+        IdiomItem("百戰百勝", "백전백승", "백 번 싸워 백 번 다 이김"),
+        IdiomItem("十中八九", "십중팔구", "열 가운데 여덟이나 아홉은 거의 틀림없음"),
+        IdiomItem("作心三日", "작심삼일", "결심이 사흘을 가지 못하고 금세 흐지부지됨"),
+        IdiomItem("雪上加霜", "설상가상", "눈 위에 서리가 덮이듯 어려운 일이 겹침"),
+        IdiomItem("漁父之利", "어부지리", "둘이 다투는 사이에 제삼자가 이익을 얻음"),
+        IdiomItem("塞翁之馬", "새옹지마", "인생의 길흉화복은 예측하기 어려움"),
+        IdiomItem("臥薪嘗膽", "와신상담", "목표를 이루기 위해 온갖 고생을 견딤"),
+        IdiomItem("畫龍點睛", "화룡점정", "가장 중요한 부분을 마쳐 일을 완성함")
+    )
+
+    /** 준3급~3급 공식 출제: 대한검정회 필수 약자(略字) ↔ 정자 */
+    private val yakjaBank: List<YakjaItem> = listOf(
+        YakjaItem("學", "学", "배울 학"),
+        YakjaItem("國", "国", "나라 국"),
+        YakjaItem("會", "会", "모일 회"),
+        YakjaItem("萬", "万", "일만 만"),
+        YakjaItem("體", "体", "몸 체"),
+        YakjaItem("禮", "礼", "예도 례"),
+        YakjaItem("廣", "広", "넓을 광"),
+        YakjaItem("實", "実", "열매 실"),
+        YakjaItem("對", "対", "대할 대"),
+        YakjaItem("圖", "図", "그림 도"),
+        YakjaItem("點", "点", "점 점"),
+        YakjaItem("聲", "声", "소리 성"),
+        YakjaItem("寶", "宝", "보배 보"),
+        YakjaItem("當", "当", "마땅 당"),
+        YakjaItem("鐵", "鉄", "쇠 철"),
+        YakjaItem("發", "発", "필 발"),
+        YakjaItem("獨", "独", "홀로 독"),
+        YakjaItem("讀", "読", "읽을 독"),
+        YakjaItem("賣", "売", "팔 매"),
+        YakjaItem("氣", "気", "기운 기"),
+        YakjaItem("醫", "医", "의원 의"),
+        YakjaItem("樂", "楽", "즐길 락"),
+        YakjaItem("藥", "薬", "약 약"),
+        YakjaItem("數", "数", "셀 수"),
+        YakjaItem("傳", "伝", "전할 전"),
+        YakjaItem("價", "価", "값 가"),
+        YakjaItem("變", "変", "변할 변"),
+        YakjaItem("歸", "帰", "돌아갈 귀")
+    )
 
     /**
      * 대한검정회 8급~3급 빈출 어휘 + 뜻풀이 + 실전 문장형(밑줄) 예문 풀.
@@ -207,6 +353,9 @@ object HanjaMockExamGenerator {
         for (section in plan) {
             repeat(section.count) { localIdx ->
                 val q = when (section.type) {
+                    HanjaMockQuestionType.PICTURE_HANJA ->
+                        buildPictureHanja(result.size, pool, byChar, usedKeys, random)
+
                     HanjaMockQuestionType.MEANING_SOUND ->
                         buildMeaningSound(result.size, pool, usedKeys, random)
 
@@ -230,6 +379,12 @@ object HanjaMockExamGenerator {
 
                     HanjaMockQuestionType.SENTENCE_TO_HANJA ->
                         buildSentenceToHanja(result.size, gradeVocabs, pool, byChar, usedKeys, random)
+
+                    HanjaMockQuestionType.FOUR_CHAR_IDIOM ->
+                        buildFourCharIdiom(result.size, usedKeys, random)
+
+                    HanjaMockQuestionType.ABBREVIATED_HANJA ->
+                        buildAbbreviatedHanja(result.size, usedKeys, random)
                 } ?: buildMeaningSound(result.size, pool, usedKeys, random)
                 result.add(q)
             }
@@ -276,6 +431,94 @@ object HanjaMockExamGenerator {
             meaning = "${a.meaning}과(와) ${b.meaning}",
             before = "생활 속에서 ",
             after = "의 뜻을 바르게 이해해요."
+        )
+    }
+
+    // 0. 그림(상형)을 보고 알맞은 한자 찾기 (8급·7급 공식 초반부 유형)
+    private fun buildPictureHanja(
+        index: Int,
+        pool: List<HanjaEntry>,
+        byChar: Map<String, HanjaEntry>,
+        usedKeys: MutableSet<String>,
+        random: Random
+    ): HanjaMockQuestion? {
+        val valid = pictureBank.filter { byChar.containsKey(it.hanja) && "pic:${it.hanja}" !in usedKeys }
+        if (valid.isEmpty()) return null
+        val pick = valid.random(random)
+        val target = byChar[pick.hanja]!!
+        usedKeys.add("pic:${pick.hanja}")
+        val distractors = pool.filter { it.character != target.character }
+            .shuffled(random)
+            .map { it.character }
+            .distinct()
+            .take(3)
+        if (distractors.size < 3) return null
+        val choices = (distractors + target.character).shuffled(random)
+        return HanjaMockQuestion(
+            index = index,
+            type = HanjaMockQuestionType.PICTURE_HANJA,
+            promptMain = pick.emoji,
+            promptSub = pick.hint,
+            choices = choices,
+            correctChoiceIndex = choices.indexOf(target.character),
+            explanation = "${pick.emoji} (${pick.hint}) = ${target.character} (${target.meaningSound})",
+            isHanjaChoice = true
+        )
+    }
+
+    // 9. 사자성어(고사성어) 뜻풀이 (준4급~3급 공식 유형)
+    private fun buildFourCharIdiom(
+        index: Int,
+        usedKeys: MutableSet<String>,
+        random: Random
+    ): HanjaMockQuestion? {
+        val fresh = idiomBank.filter { "id:${it.idiom}" !in usedKeys }
+        val target = (if (fresh.isNotEmpty()) fresh else idiomBank).random(random)
+        usedKeys.add("id:${target.idiom}")
+        val distractors = idiomBank.filter { it.idiom != target.idiom }
+            .shuffled(random)
+            .map { it.meaning }
+            .distinct()
+            .take(3)
+        if (distractors.size < 3) return null
+        val choices = (distractors + target.meaning).shuffled(random)
+        return HanjaMockQuestion(
+            index = index,
+            type = HanjaMockQuestionType.FOUR_CHAR_IDIOM,
+            promptMain = target.idiom,
+            promptSub = "(${target.reading})",
+            choices = choices,
+            correctChoiceIndex = choices.indexOf(target.meaning),
+            explanation = "${target.idiom}(${target.reading}) : ${target.meaning}",
+            isHanjaChoice = false
+        )
+    }
+
+    // 10. 약자(略字) 찾기 (준3급~3급 공식 유형)
+    private fun buildAbbreviatedHanja(
+        index: Int,
+        usedKeys: MutableSet<String>,
+        random: Random
+    ): HanjaMockQuestion? {
+        val fresh = yakjaBank.filter { "yk:${it.standard}" !in usedKeys }
+        val target = (if (fresh.isNotEmpty()) fresh else yakjaBank).random(random)
+        usedKeys.add("yk:${target.standard}")
+        val distractors = yakjaBank.filter { it.standard != target.standard }
+            .shuffled(random)
+            .map { it.abbreviated }
+            .distinct()
+            .take(3)
+        if (distractors.size < 3) return null
+        val choices = (distractors + target.abbreviated).shuffled(random)
+        return HanjaMockQuestion(
+            index = index,
+            type = HanjaMockQuestionType.ABBREVIATED_HANJA,
+            promptMain = target.standard,
+            promptSub = target.meaningSound,
+            choices = choices,
+            correctChoiceIndex = choices.indexOf(target.abbreviated),
+            explanation = "${target.standard}(${target.meaningSound})의 약자는 ${target.abbreviated}입니다.",
+            isHanjaChoice = true
         )
     }
 

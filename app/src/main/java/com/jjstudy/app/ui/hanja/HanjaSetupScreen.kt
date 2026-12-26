@@ -357,7 +357,7 @@ fun HanjaSetupScreen(
                                         color = palette.textPrimary
                                     )
                                     Text(
-                                        text = "총 ${g.mockQuestionCount}문항 · 객관식 4지선다 · 제한 ${g.mockTimeLimitMinutes}분 · 합격 70점(${g.mockPassCount}문항↑)",
+                                        text = "총 ${g.mockQuestionCount}문항 · ${g.mockFormatNote} · 제한 ${g.mockTimeLimitMinutes}분 · 합격 70점(${g.mockPassCount}문항↑)",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = palette.textSecondary
