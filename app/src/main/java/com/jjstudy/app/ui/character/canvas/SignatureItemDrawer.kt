@@ -64,6 +64,22 @@ object SignatureItemDrawer {
                     scope.drawOval(SumikkoBrown, Offset(fx - unit * 0.12f, fy - unit * 0.06f), Size(unit * 0.22f, unit * 0.12f), style = Stroke(unit * 0.02f))
                     scope.drawCircle(SumikkoBrown, unit * 0.016f, Offset(fx - unit * 0.06f, fy))
                 }
+                SumikkoCharacterId.CHIIKAWA, SumikkoCharacterId.HACHIWARE, SumikkoCharacterId.USAGI -> {
+                    // 치이카와 파자마 파티즈 후드 / 합격 머리띠
+                    scope.drawArc(item.primaryColor, 180f, 180f, true, Offset(cx - unit * 0.32f, hatY - unit * 0.14f), Size(unit * 0.64f, unit * 0.38f))
+                    scope.drawArc(SumikkoBrown, 180f, 180f, false, Offset(cx - unit * 0.32f, hatY - unit * 0.14f), Size(unit * 0.64f, unit * 0.38f), style = outline)
+                    scope.drawCircle(item.secondaryColor, unit * 0.06f, Offset(cx, hatY - unit * 0.12f))
+                }
+                SumikkoCharacterId.MOMONGA -> {
+                    // 귀여워해 줘 하트 머리핀
+                    scope.drawCircle(item.primaryColor, unit * 0.09f, Offset(cx + unit * 0.16f, hatY + unit * 0.02f))
+                    scope.drawCircle(item.primaryColor, unit * 0.09f, Offset(cx + unit * 0.26f, hatY + unit * 0.02f))
+                }
+                SumikkoCharacterId.RAKKO -> {
+                    // 라멘 부타 머리띠 (빨간 포인트)
+                    scope.drawRoundRect(item.primaryColor, Offset(cx - unit * 0.34f, hatY - unit * 0.02f), Size(unit * 0.68f, unit * 0.10f), CornerRadius(unit * 0.04f, unit * 0.04f))
+                    scope.drawCircle(item.secondaryColor, unit * 0.045f, Offset(cx, hatY + unit * 0.03f))
+                }
                 else -> {
                     // 물방울 핀
                     val drop = Path().apply {
@@ -321,8 +337,38 @@ object SignatureItemDrawer {
         val item = ShopCatalog.itemById(itemId) ?: return
         val outline = stroke(unit, 0.024f)
         val v = variantOf(item.id)
+        val owner = item.signatureCharacterId
         val ax = cx + unit * 0.46f
         val ay = cy + unit * 0.15f
+
+        // 치이카와 상징 무기: U자형 사스마타(토벌창) & 우사기 양날 토벌봉 & 랏코 황금 대검!
+        if ((owner == SumikkoCharacterId.CHIIKAWA && v == 2) || (owner == SumikkoCharacterId.HACHIWARE && v == 1)) {
+            // Iconic U-shaped Sasumata fork spear!
+            scope.drawLine(item.primaryColor, Offset(ax, ay - unit * 0.22f), Offset(ax - unit * 0.04f, ay + unit * 0.24f), unit * 0.042f, cap = StrokeCap.Round)
+            scope.drawArc(
+                color = item.primaryColor,
+                startAngle = 0f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(ax - unit * 0.11f, ay - unit * 0.40f),
+                size = Size(unit * 0.22f, unit * 0.20f),
+                style = Stroke(width = unit * 0.042f, cap = StrokeCap.Round)
+            )
+            return
+        }
+        if (owner == SumikkoCharacterId.USAGI && v == 1) {
+            // Usagi's iconic golden double-ended battle staff!
+            scope.drawLine(item.primaryColor, Offset(ax - unit * 0.06f, ay + unit * 0.24f), Offset(ax + unit * 0.08f, ay - unit * 0.34f), unit * 0.048f, cap = StrokeCap.Round)
+            scope.drawCircle(item.secondaryColor, unit * 0.065f, Offset(ax + unit * 0.08f, ay - unit * 0.34f))
+            scope.drawCircle(item.secondaryColor, unit * 0.065f, Offset(ax - unit * 0.06f, ay + unit * 0.24f))
+            return
+        }
+        if (owner == SumikkoCharacterId.RAKKO && v == 5) {
+            // Rakko's Rank #1 Golden Sword!
+            scope.drawLine(item.primaryColor, Offset(ax, ay - unit * 0.36f), Offset(ax - unit * 0.04f, ay + unit * 0.16f), unit * 0.056f, cap = StrokeCap.Round)
+            scope.drawLine(item.secondaryColor, Offset(ax - unit * 0.12f, ay + unit * 0.04f), Offset(ax + unit * 0.06f, ay + unit * 0.06f), unit * 0.048f, cap = StrokeCap.Round)
+            return
+        }
 
         when (v) {
             1, 2 -> {

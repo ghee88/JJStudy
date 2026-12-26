@@ -303,6 +303,69 @@ private fun DrawScope.drawCharacterBody(
             }
         }
 
+        // ==================== 치이카와 8종 고유 귀/꼬리/갈기 ====================
+        SumikkoCharacterId.CHIIKAWA, SumikkoCharacterId.KURIMANJU, SumikkoCharacterId.RAKKO -> {
+            listOf(-unit * 0.24f, unit * 0.24f).forEach { dx ->
+                drawCircle(
+                    if (characterId == SumikkoCharacterId.KURIMANJU && !isLocked) accentColor else bodyColor,
+                    unit * 0.105f,
+                    Offset(cx + dx, cy - unit * 0.35f)
+                )
+                drawCircle(outlineColor, unit * 0.105f, Offset(cx + dx, cy - unit * 0.35f), style = outline)
+                if (!isLocked && characterId == SumikkoCharacterId.CHIIKAWA) {
+                    drawCircle(accentColor.copy(alpha = 0.5f), unit * 0.05f, Offset(cx + dx, cy - unit * 0.35f))
+                }
+            }
+        }
+
+        SumikkoCharacterId.HACHIWARE -> {
+            listOf(-unit * 0.22f, unit * 0.22f).forEach { dx ->
+                val ear = Path().apply {
+                    moveTo(cx + dx - unit * 0.11f, cy - unit * 0.28f)
+                    lineTo(cx + dx, cy - unit * 0.49f)
+                    lineTo(cx + dx + unit * 0.11f, cy - unit * 0.28f)
+                    close()
+                }
+                drawPath(ear, if (!isLocked) accentColor else bodyColor)
+                drawPath(ear, outlineColor, style = outline)
+            }
+        }
+
+        SumikkoCharacterId.USAGI -> {
+            // Iconic tall perky yellow bunny ears!
+            listOf(-unit * 0.15f, unit * 0.15f).forEach { dx ->
+                drawOval(bodyColor, Offset(cx + dx - unit * 0.085f, cy - unit * 0.66f), Size(unit * 0.17f, unit * 0.38f))
+                drawOval(outlineColor, Offset(cx + dx - unit * 0.085f, cy - unit * 0.66f), Size(unit * 0.17f, unit * 0.38f), style = outline)
+                if (!isLocked) {
+                    drawOval(accentColor, Offset(cx + dx - unit * 0.042f, cy - unit * 0.59f), Size(unit * 0.084f, unit * 0.24f))
+                }
+            }
+        }
+
+        SumikkoCharacterId.MOMONGA -> {
+            drawCircle(if (!isLocked) accentColor else bodyColor, unit * 0.24f, Offset(cx + unit * 0.36f, cy + unit * 0.14f))
+            drawCircle(outlineColor, unit * 0.24f, Offset(cx + unit * 0.36f, cy + unit * 0.14f), style = outline)
+            listOf(-unit * 0.25f, unit * 0.25f).forEach { dx ->
+                drawCircle(if (!isLocked) accentColor else bodyColor, unit * 0.11f, Offset(cx + dx, cy - unit * 0.34f))
+                drawCircle(outlineColor, unit * 0.11f, Offset(cx + dx, cy - unit * 0.34f), style = outline)
+            }
+        }
+
+        SumikkoCharacterId.SHISA -> {
+            val maneColor = if (!isLocked) accentColor else bodyColor
+            listOf(-0.34f to -0.26f, -0.20f to -0.38f, 0f to -0.43f, 0.20f to -0.38f, 0.34f to -0.26f).forEach { (dx, dy) ->
+                drawCircle(maneColor, unit * 0.12f, Offset(cx + unit * dx, cy + unit * dy))
+                drawCircle(outlineColor, unit * 0.12f, Offset(cx + unit * dx, cy + unit * dy), style = outline)
+            }
+        }
+
+        SumikkoCharacterId.KANI -> {
+            listOf(-unit * 0.18f, unit * 0.18f).forEach { dx ->
+                drawCircle(if (!isLocked) accentColor else bodyColor, unit * 0.10f, Offset(cx + dx, cy - unit * 0.44f))
+                drawCircle(outlineColor, unit * 0.10f, Offset(cx + dx, cy - unit * 0.44f), style = outline)
+            }
+        }
+
         else -> Unit
     }
 
@@ -439,6 +502,52 @@ private fun DrawScope.drawCharacterBody(
                 )
             }
 
+            SumikkoCharacterId.HACHIWARE -> {
+                // Iconic blue 八 (hachiware) parted bangs on forehead!
+                val leftBang = Path().apply {
+                    moveTo(cx, cy - unit * 0.39f)
+                    cubicTo(cx - unit * 0.24f, cy - unit * 0.39f, cx - unit * 0.38f, cy - unit * 0.24f, cx - unit * 0.39f, cy - unit * 0.12f)
+                    quadraticTo(cx - unit * 0.16f, cy - unit * 0.24f, cx, cy - unit * 0.30f)
+                    close()
+                }
+                val rightBang = Path().apply {
+                    moveTo(cx, cy - unit * 0.39f)
+                    cubicTo(cx + unit * 0.24f, cy - unit * 0.39f, cx + unit * 0.38f, cy - unit * 0.24f, cx + unit * 0.39f, cy - unit * 0.12f)
+                    quadraticTo(cx + unit * 0.16f, cy - unit * 0.24f, cx, cy - unit * 0.30f)
+                    close()
+                }
+                drawPath(leftBang, accentColor)
+                drawPath(rightBang, accentColor)
+            }
+
+            SumikkoCharacterId.KURIMANJU -> {
+                val cap = Path().apply {
+                    moveTo(cx - unit * 0.36f, cy - unit * 0.20f)
+                    cubicTo(cx - unit * 0.28f, cy - unit * 0.42f, cx + unit * 0.28f, cy - unit * 0.42f, cx + unit * 0.36f, cy - unit * 0.20f)
+                    quadraticTo(cx, cy - unit * 0.25f, cx - unit * 0.36f, cy - unit * 0.20f)
+                    close()
+                }
+                drawPath(cap, accentColor)
+            }
+
+            SumikkoCharacterId.MOMONGA -> {
+                drawArc(
+                    color = accentColor,
+                    startAngle = 195f,
+                    sweepAngle = 150f,
+                    useCenter = true,
+                    topLeft = Offset(cx - unit * 0.36f, cy - unit * 0.40f),
+                    size = Size(unit * 0.72f, unit * 0.30f)
+                )
+            }
+
+            SumikkoCharacterId.RAKKO -> {
+                val sx = cx
+                val sy = cy - unit * 0.27f
+                drawLine(Color(0xFFA07050), Offset(sx - unit * 0.045f, sy - unit * 0.045f), Offset(sx + unit * 0.045f, sy + unit * 0.045f), unit * 0.024f, cap = StrokeCap.Round)
+                drawLine(Color(0xFFA07050), Offset(sx + unit * 0.045f, sy - unit * 0.045f), Offset(sx - unit * 0.045f, sy + unit * 0.045f), unit * 0.024f, cap = StrokeCap.Round)
+            }
+
             else -> Unit
         }
     }
@@ -500,17 +609,18 @@ private fun DrawScope.drawDefaultFace(
             drawCircle(Color(0xFFFF8FAB), unit * 0.042f, Offset(cx, eyeY + unit * 0.04f))
         }
 
-        SumikkoCharacterId.NEKO -> {
-            // Cute 'w' cat mouth + whiskers
+        SumikkoCharacterId.NEKO, SumikkoCharacterId.CHIIKAWA, SumikkoCharacterId.HACHIWARE, SumikkoCharacterId.USAGI, SumikkoCharacterId.MOMONGA -> {
+            // Cute 'w' mouth (+ whiskers only for Neko)
             val mouth = Path().apply {
                 moveTo(cx - unit * 0.06f, eyeY + unit * 0.04f)
                 quadraticTo(cx - unit * 0.03f, eyeY + unit * 0.08f, cx, eyeY + unit * 0.04f)
                 quadraticTo(cx + unit * 0.03f, eyeY + unit * 0.08f, cx + unit * 0.06f, eyeY + unit * 0.04f)
             }
             drawPath(mouth, ink, style = stroke)
-            // Whiskers
-            drawLine(ink, Offset(cx - unit * 0.34f, eyeY + unit * 0.02f), Offset(cx - unit * 0.24f, eyeY + unit * 0.04f), unit * 0.018f)
-            drawLine(ink, Offset(cx + unit * 0.24f, eyeY + unit * 0.04f), Offset(cx + unit * 0.34f, eyeY + unit * 0.02f), unit * 0.018f)
+            if (characterId == SumikkoCharacterId.NEKO) {
+                drawLine(ink, Offset(cx - unit * 0.34f, eyeY + unit * 0.02f), Offset(cx - unit * 0.24f, eyeY + unit * 0.04f), unit * 0.018f)
+                drawLine(ink, Offset(cx + unit * 0.24f, eyeY + unit * 0.04f), Offset(cx + unit * 0.34f, eyeY + unit * 0.02f), unit * 0.018f)
+            }
         }
 
         else -> {

@@ -41,10 +41,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jjstudy.app.data.catalog.ShopCatalog
 import com.jjstudy.app.domain.math.CoinCalculator
+import com.jjstudy.app.domain.model.CharacterSeries
 import com.jjstudy.app.domain.model.SumikkoCharacter
 import com.jjstudy.app.ui.character.canvas.SumikkoCharacterCanvas
 import com.jjstudy.app.ui.components.CommonTopBar
 import com.jjstudy.app.ui.components.SumikkoBackground
+import com.jjstudy.app.ui.theme.AppTheme
+import com.jjstudy.app.ui.theme.ChiikawaPink
+import com.jjstudy.app.ui.theme.ChiikawaPinkAccent
+import com.jjstudy.app.ui.theme.LocalAppTheme
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
 import com.jjstudy.app.ui.theme.SumikkoBrownLight
@@ -71,6 +76,16 @@ fun CharacterListScreen(
     var pendingUnlockTarget by remember { mutableStateOf<SumikkoCharacter?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
 
+    val appTheme = LocalAppTheme.current
+    var selectedSeries by remember {
+        mutableStateOf(
+            if (appTheme == AppTheme.CHIIKAWA) CharacterSeries.CHIIKAWA else CharacterSeries.SUMIKKO
+        )
+    }
+    val seriesCharacters = remember(selectedSeries) {
+        ShopCatalog.characters.filter { it.series == selectedSeries }
+    }
+
     val unlockPrice = CoinCalculator.characterUnlockPrice(unlockedCharacterIds.size)
     val canUnlockFirst = CoinCalculator.canUnlockFirstCharacter(totalSolvedQuestions)
 
@@ -82,12 +97,59 @@ fun CharacterListScreen(
         ) {
             CommonTopBar(
                 coins = coins,
-                title = "스미코 캐릭터",
+                title = "캐릭터 도감",
                 onBackClick = {
                     onPlayButtonSound()
                     onBackClick()
                 }
             )
+
+            // Series Tabs: 스미코구라시 | 치이카와 (테마와 무관하게 자유롭게 선택·사용!)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                CharacterSeries.entries.forEach { series ->
+                    val isSelected = selectedSeries == series
+                    val count = ShopCatalog.characters.count { it.series == series }
+                    Surface(
+                        onClick = {
+                            onPlayButtonSound()
+                            selectedSeries = series
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (isSelected) {
+                            if (series == CharacterSeries.CHIIKAWA) ChiikawaPink else SumikkoMint
+                        } else {
+                            Color.White.copy(alpha = 0.9f)
+                        },
+                        border = BorderStroke(
+                            width = if (isSelected) 2.dp else 1.2.dp,
+                            color = if (isSelected) {
+                                if (series == CharacterSeries.CHIIKAWA) ChiikawaPinkAccent else SumikkoMintDark
+                            } else {
+                                SumikkoBorder
+                            }
+                        ),
+                        shadowElevation = if (isSelected) 3.dp else 0.dp
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "${series.emoji} ${series.label} ($count)",
+                                fontSize = 14.sp,
+                                fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
+                                color = SumikkoBrown
+                            )
+                        }
+                    }
+                }
+            }
 
             // Unlock progress / guide banner
             Surface(
@@ -153,7 +215,7 @@ fun CharacterListScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(ShopCatalog.characters, key = { it.id.id }) { character ->
+                items(seriesCharacters, key = { it.id.id }) { character ->
                     val isUnlocked = character.id.id in unlockedCharacterIds
                     val isSelected = character.id.id == selectedCharacterId
                     val equipped = equippedByCharacter[character.id.id].orEmpty()

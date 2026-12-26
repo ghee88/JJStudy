@@ -44,6 +44,8 @@ import com.jjstudy.app.domain.model.Subject
 import com.jjstudy.app.ui.components.CommonTopBar
 import com.jjstudy.app.ui.components.SumikkoBackground
 import com.jjstudy.app.ui.math.QuizSettingsSheet
+import com.jjstudy.app.ui.theme.AppTheme
+import com.jjstudy.app.ui.theme.LocalAppTheme
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
 import com.jjstudy.app.ui.theme.SumikkoBrownLight
@@ -60,6 +62,8 @@ fun HomeScreen(
     unlockedCharacterCount: Int,
     quizSettings: QuizSettings = QuizSettings(),
     developerMode: Boolean = false,
+    appTheme: AppTheme = LocalAppTheme.current,
+    onChangeAppTheme: (AppTheme) -> Unit = {},
     onSettingsChange: (QuizSettings) -> Unit = {},
     onToggleDeveloperMode: (Boolean) -> Unit = {},
     onResetAllData: () -> Unit = {},
@@ -85,7 +89,7 @@ fun HomeScreen(
                 },
                 centerContent = {
                     Text(
-                        text = "스미코 공부방",
+                        text = appTheme.appTitle,
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier
                             .weight(1f)
@@ -133,12 +137,12 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "오늘도 즐겁게 공부해볼까? ✨",
+                            text = appTheme.welcomeMessage,
                             style = MaterialTheme.typography.headlineMedium,
                             fontSize = 21.sp
                         )
                         Text(
-                            text = "문제를 풀고 코인을 모아 귀여운 스미코 친구들을 꾸며보세요!",
+                            text = "문제를 풀고 코인을 모아 스미코 · 치이카와 친구들을 꾸며보세요!",
                             style = MaterialTheme.typography.bodyMedium
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -191,7 +195,7 @@ fun HomeScreen(
 
                 // Bottom-most Menu: Character
                 Text(
-                    text = "나의 스미코 친구",
+                    text = "나의 캐릭터 친구",
                     style = MaterialTheme.typography.titleMedium,
                     color = SumikkoBrown,
                     modifier = Modifier.padding(start = 4.dp)
@@ -217,7 +221,7 @@ fun HomeScreen(
                             modifier = Modifier.size(54.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text(text = "🐻", fontSize = 30.sp)
+                                Text(text = appTheme.emoji, fontSize = 30.sp)
                             }
                         }
                         Spacer(modifier = Modifier.width(16.dp))
@@ -290,6 +294,8 @@ fun HomeScreen(
             },
             developerMode = developerMode,
             onToggleDeveloperMode = onToggleDeveloperMode,
+            appTheme = appTheme,
+            onChangeAppTheme = onChangeAppTheme,
             onResetAllData = onResetAllData
         )
     }

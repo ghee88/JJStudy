@@ -1,5 +1,6 @@
 package com.jjstudy.app.data.catalog
 
+import com.jjstudy.app.domain.model.CharacterSeries
 import com.jjstudy.app.domain.model.ItemCategory
 import com.jjstudy.app.domain.model.ItemGrade
 import com.jjstudy.app.domain.model.SumikkoCharacterId
@@ -11,23 +12,27 @@ import org.junit.Test
 class ShopCatalogTest {
 
     @Test
-    fun `each character sees 12 general plus 5 distinct exclusive items per category`() {
-        assertEquals(16, ShopCatalog.characters.size)
+    fun `catalog has 16 Sumikko plus 8 Chiikawa characters and 17 items per category per character`() {
+        assertEquals(24, ShopCatalog.characters.size)
+        assertEquals(16, ShopCatalog.characters.count { it.series == CharacterSeries.SUMIKKO })
+        assertEquals(8, ShopCatalog.characters.count { it.series == CharacterSeries.CHIIKAWA })
         assertEquals(7, ItemCategory.entries.size)
-        // 84 general + (5 themes * 7 categories * 5 exclusive = 175) = 259 items
-        assertEquals(259, ShopCatalog.items.size)
+        // 84 general + (10 theme families * 7 categories * 5 exclusive = 350) = 434 items
+        assertEquals(434, ShopCatalog.items.size)
 
         ItemCategory.entries.forEach { category ->
-            val shiroHats = ShopCatalog.itemsForCharacterShop(category, SumikkoCharacterId.SHIROKUMA)
-            val pengHats = ShopCatalog.itemsForCharacterShop(category, SumikkoCharacterId.PENGUIN)
-            assertEquals(17, shiroHats.size)
-            assertEquals(17, pengHats.size)
-            assertEquals(5, shiroHats.count { it.signatureCharacterId != null })
-            assertEquals(5, pengHats.count { it.signatureCharacterId != null })
-            // Top exclusive items must be genuinely different between characters!
-            assertNotEquals(shiroHats.first().id, pengHats.first().id)
+            val shiroItems = ShopCatalog.itemsForCharacterShop(category, SumikkoCharacterId.SHIROKUMA)
+            val chiikawaItems = ShopCatalog.itemsForCharacterShop(category, SumikkoCharacterId.CHIIKAWA)
+            val hachiwareItems = ShopCatalog.itemsForCharacterShop(category, SumikkoCharacterId.HACHIWARE)
 
-            shiroHats.forEach { item ->
+            assertEquals(17, shiroItems.size)
+            assertEquals(17, chiikawaItems.size)
+            assertEquals(17, hachiwareItems.size)
+            assertEquals(5, chiikawaItems.count { it.signatureCharacterId != null })
+            assertNotEquals(shiroItems.first().id, chiikawaItems.first().id)
+            assertNotEquals(chiikawaItems.first().id, hachiwareItems.first().id)
+
+            chiikawaItems.forEach { item ->
                 val expectedRange = when (item.grade) {
                     ItemGrade.N -> 100..100
                     ItemGrade.R -> 200..200

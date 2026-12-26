@@ -17,6 +17,7 @@ import com.jjstudy.app.domain.model.HanjaRangeMode
 import com.jjstudy.app.domain.model.QuestionOrder
 import com.jjstudy.app.domain.model.QuizSettings
 import com.jjstudy.app.domain.model.WrongAnswerMode
+import com.jjstudy.app.ui.theme.AppTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -33,7 +34,8 @@ data class UserProfileState(
     /** characterId -> (categoryId -> itemId) */
     val equippedByCharacter: Map<String, Map<String, String>> = emptyMap(),
     val quizSettings: QuizSettings = QuizSettings(),
-    val developerMode: Boolean = false
+    val developerMode: Boolean = false,
+    val appTheme: AppTheme = AppTheme.SUMIKKO
 ) {
     /** 화면 표시 및 구매에 사용되는 1코인 단위 (소수점 첫째자리 내림) */
     val coins: Int get() = (coinMilli / 1000L).toInt().coerceAtLeast(0)
@@ -71,6 +73,7 @@ class UserPrefsRepository(private val context: Context) {
         val HANJA_GRADE = stringPreferencesKey("qs_hanja_grade")
         val HANJA_RANGE = stringPreferencesKey("qs_hanja_range")
         val DEVELOPER_MODE = booleanPreferencesKey("developer_mode")
+        val APP_THEME = stringPreferencesKey("app_theme")
     }
 
     val userStateFlow: Flow<UserProfileState> = context.userDataStore.data.map { prefs ->
@@ -126,7 +129,8 @@ class UserPrefsRepository(private val context: Context) {
             ownedItemsByCharacter = ownedByChar,
             equippedByCharacter = decodeEquipped(prefs[Keys.EQUIPPED_SERIALIZED].orEmpty()),
             quizSettings = settings,
-            developerMode = prefs[Keys.DEVELOPER_MODE] ?: false
+            developerMode = prefs[Keys.DEVELOPER_MODE] ?: false,
+            appTheme = AppTheme.fromId(prefs[Keys.APP_THEME])
         )
     }
 
@@ -185,6 +189,12 @@ class UserPrefsRepository(private val context: Context) {
             }
         }
         return success
+    }
+
+    suspend fun setAppTheme(theme: AppTheme) {
+        context.userDataStore.edit { prefs ->
+            prefs[Keys.APP_THEME] = theme.id
+        }
     }
 
     suspend fun setDeveloperMode(enabled: Boolean) {

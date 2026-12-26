@@ -1,6 +1,7 @@
 package com.jjstudy.app.data.catalog
 
 import androidx.compose.ui.graphics.Color
+import com.jjstudy.app.domain.model.CharacterSeries
 import com.jjstudy.app.domain.model.ItemCategory
 import com.jjstudy.app.domain.model.ItemGrade
 import com.jjstudy.app.domain.model.ShopItem
@@ -26,11 +27,20 @@ object ShopCatalog {
         SumikkoCharacter(SumikkoCharacterId.SUZUME, "스즈메", "돈카츠 튀김옷을 좋아하는 참새", Color(0xFFD2A679), Color(0xFFFFF6EA), Color(0xFFFAF0E4), true),
         SumikkoCharacter(SumikkoCharacterId.YAMA, "야마", "후지산을 동경하는 작은 산", Color(0xFF9AC7E8), Color(0xFFFFFFFF), Color(0xFFE8F4FC), true),
         SumikkoCharacter(SumikkoCharacterId.AJIFURAI, "아지후라이노싯뽀", "바삭한 전갱이 튀김 꼬리", Color(0xFFE5B96F), Color(0xFFD9824C), Color(0xFFFFF1DC), true),
-        SumikkoCharacter(SumikkoCharacterId.MOGURA, "모구라", "빨간 장화가 멋진 두더지", Color(0xFF9E948C), Color(0xFFE56B6F), Color(0xFFF2EEEB), true)
+        SumikkoCharacter(SumikkoCharacterId.MOGURA, "모구라", "빨간 장화가 멋진 두더지", Color(0xFF9E948C), Color(0xFFE56B6F), Color(0xFFF2EEEB), true),
+        // ==================== 치이카와 8종 ====================
+        SumikkoCharacter(SumikkoCharacterId.CHIIKAWA, "치이카와", "작고 다정한 용기 있는 친구", Color(0xFFFFFEFC), Color(0xFFFFB3C6), Color(0xFFFFEEF4), false, CharacterSeries.CHIIKAWA),
+        SumikkoCharacter(SumikkoCharacterId.HACHIWARE, "하치와레", "파란 팔자무늬 다정한 고양이", Color(0xFFFFFEFC), Color(0xFF68B7F5), Color(0xFFE8F5FF), false, CharacterSeries.CHIIKAWA),
+        SumikkoCharacter(SumikkoCharacterId.USAGI, "우사기", "야하~! 에너지 넘치는 토끼", Color(0xFFFFF1B8), Color(0xFFFFB7C5), Color(0xFFFFF9E0), false, CharacterSeries.CHIIKAWA),
+        SumikkoCharacter(SumikkoCharacterId.MOMONGA, "모몽가", "귀여워해 줘! 복슬 하늘다람쥐", Color(0xFFFFFEFC), Color(0xFF9ED5F8), Color(0xFFEDF7FF), true, CharacterSeries.CHIIKAWA),
+        SumikkoCharacter(SumikkoCharacterId.KURIMANJU, "쿠리만쥬", "하~ 다정한 밤만쥬 선배", Color(0xFFFFF5E1), Color(0xFFA86F44), Color(0xFFFFF3E4), true, CharacterSeries.CHIIKAWA),
+        SumikkoCharacter(SumikkoCharacterId.RAKKO, "랏코", "토벌 1위! 디저트 사랑 해달", Color(0xFFEBD9C5), Color(0xFFC29B76), Color(0xFFF8F1E7), true, CharacterSeries.CHIIKAWA),
+        SumikkoCharacter(SumikkoCharacterId.SHISA, "시사", "라멘 가게 열정 모범생 시사", Color(0xFFFFE4B5), Color(0xFFFFA959), Color(0xFFFFF3DE), true, CharacterSeries.CHIIKAWA),
+        SumikkoCharacter(SumikkoCharacterId.KANI, "카니(고오마)", "게 머리띠를 쓴 섬세한 친구", Color(0xFFFFDDE6), Color(0xFFFF6F61), Color(0xFFFFEEF2), true, CharacterSeries.CHIIKAWA)
     )
 
     /**
-     * 각 캐릭터의 시그니처 테마 패밀리 매핑 (메인 5종 + 공식 단짝 미니코)
+     * 각 캐릭터의 시그니처 테마 패밀리 매핑 (스미코 5테마 + 치이카와 5테마)
      */
     fun signatureThemeOf(characterId: SumikkoCharacterId): SumikkoCharacterId = when (characterId) {
         SumikkoCharacterId.SHIROKUMA, SumikkoCharacterId.FUROSHIKI, SumikkoCharacterId.YAMA -> SumikkoCharacterId.SHIROKUMA
@@ -38,6 +48,12 @@ object ShopCatalog {
         SumikkoCharacterId.TONKATSU, SumikkoCharacterId.EBIFURAI, SumikkoCharacterId.AJIFURAI, SumikkoCharacterId.SUZUME -> SumikkoCharacterId.TONKATSU
         SumikkoCharacterId.NEKO, SumikkoCharacterId.TAPIOCA, SumikkoCharacterId.OBAKE -> SumikkoCharacterId.NEKO
         SumikkoCharacterId.TOKAGE, SumikkoCharacterId.NISETSUMURI, SumikkoCharacterId.MOGURA -> SumikkoCharacterId.TOKAGE
+        // 치이카와 5개 테마 패밀리
+        SumikkoCharacterId.CHIIKAWA, SumikkoCharacterId.KANI -> SumikkoCharacterId.CHIIKAWA
+        SumikkoCharacterId.HACHIWARE -> SumikkoCharacterId.HACHIWARE
+        SumikkoCharacterId.USAGI -> SumikkoCharacterId.USAGI
+        SumikkoCharacterId.MOMONGA, SumikkoCharacterId.KURIMANJU -> SumikkoCharacterId.MOMONGA
+        SumikkoCharacterId.RAKKO, SumikkoCharacterId.SHISA -> SumikkoCharacterId.RAKKO
     }
 
     private val generalItems: List<ShopItem> = listOf(
@@ -417,6 +433,261 @@ object ShopCatalog {
             SigDef("3", "엄마 공룡 미니인형", ItemGrade.E, 800, Color(0xFF81D4FA), Color(0xFFFFF8E1)),
             SigDef("4", "바다 물방울 요술봉", ItemGrade.E, 800, Color(0xFF4FC3F7), Color(0xFFFFE082)),
             SigDef("5", "심해 오로라 지느러미날개", ItemGrade.L, 1600, Color(0xFF80DEEA), Color(0xFFE1BEE7))
+        ))
+
+        // ==================== 6. 치이카와 전용 (곰 포쉐트·핑크 사스마타·파자마파티즈·매지컬·인어섬 세이렌) ====================
+        addFamily(SumikkoCharacterId.CHIIKAWA, ItemCategory.HAT, listOf(
+            SigDef("1", "제초 5급 합격 머리띠", ItemGrade.R, 200, Color(0xFFFFB3C6), Color(0xFFFFE082)),
+            SigDef("2", "파자마 파티즈 핑크후드", ItemGrade.U, 350, Color(0xFF9EE4C9), Color(0xFFFFB3C6)),
+            SigDef("3", "게 껍데기 핑크 머리띠", ItemGrade.E, 800, Color(0xFFFF6F61), Color(0xFFFFD6D6)),
+            SigDef("4", "매지컬 치이카와 리본관", ItemGrade.E, 800, Color(0xFFFF7EB6), Color(0xFFFFE082)),
+            SigDef("5", "인어섬 세이렌 진주왕관", ItemGrade.L, 1600, Color(0xFFFFB3C6), Color(0xFF81D4FA))
+        ))
+        addFamily(SumikkoCharacterId.CHIIKAWA, ItemCategory.FACE, listOf(
+            SigDef("1", "으휴~ 찌릿 볼터치", ItemGrade.R, 200, Color(0xFFFF9EB5), Color(0xFF5D4B3C)),
+            SigDef("2", "하와~ 감동 눈물방울", ItemGrade.U, 350, Color(0xFF81D4FA), Color(0xFFFFB3C6)),
+            SigDef("3", "파자마 댄스 신남눈", ItemGrade.E, 800, Color(0xFFFF7EB6), Color(0xFFFFE082)),
+            SigDef("4", "매지컬 하트 변신눈", ItemGrade.E, 800, Color(0xFFFF4D79), Color(0xFFFFFFFF)),
+            SigDef("5", "인어섬 별빛 세이렌눈", ItemGrade.L, 1600, Color(0xFFFF80AB), Color(0xFF80DEEA))
+        ))
+        addFamily(SumikkoCharacterId.CHIIKAWA, ItemCategory.OUTFIT, listOf(
+            SigDef("1", "파자마 파티즈 잠옷", ItemGrade.R, 200, Color(0xFF9EE4C9), Color(0xFFFFFFFF)),
+            SigDef("2", "제초 알바 멜빵작업복", ItemGrade.U, 400, Color(0xFFFFCDD2), Color(0xFFFFF8E1)),
+            SigDef("3", "천사 치이카와 원피스", ItemGrade.E, 800, Color(0xFFFFFEFC), Color(0xFFFFB3C6)),
+            SigDef("4", "매지컬 치이카와 변신복", ItemGrade.E, 800, Color(0xFFFF8FAB), Color(0xFFFFE082)),
+            SigDef("5", "인어섬 세이렌 여왕드레스", ItemGrade.L, 1600, Color(0xFFFFB3C6), Color(0xFF80DEEA))
+        ))
+        addFamily(SumikkoCharacterId.CHIIKAWA, ItemCategory.TOP, listOf(
+            SigDef("1", "핑크 곰돌이 티셔츠", ItemGrade.R, 200, Color(0xFFFFE4EC), Color(0xFFFF8FAB)),
+            SigDef("2", "파자마 파티즈 상의", ItemGrade.U, 350, Color(0xFFA8E6CF), Color(0xFFFFFFFF)),
+            SigDef("3", "포쉐트 갑옷씨 니트", ItemGrade.E, 800, Color(0xFFFFCDD2), Color(0xFFFFE082)),
+            SigDef("4", "천사 프릴 블라우스", ItemGrade.E, 800, Color(0xFFFFFEFC), Color(0xFFFF9EB5)),
+            SigDef("5", "매지컬 리본 코르셋탑", ItemGrade.L, 1600, Color(0xFFFF7EB6), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.CHIIKAWA, ItemCategory.BOTTOM, listOf(
+            SigDef("1", "핑크 파자마 반바지", ItemGrade.R, 200, Color(0xFFFFD9E8), Color(0xFFFFFFFF)),
+            SigDef("2", "제초 풀잎 앞치마", ItemGrade.U, 350, Color(0xFFA5D6A7), Color(0xFFFFB3C6)),
+            SigDef("3", "천사 레이스 플리츠", ItemGrade.E, 800, Color(0xFFFFFEFC), Color(0xFFFFB3C6)),
+            SigDef("4", "매지컬 하트 샤스커트", ItemGrade.E, 800, Color(0xFFFF8FAB), Color(0xFFFFE082)),
+            SigDef("5", "인어섬 세이렌 비늘치마", ItemGrade.L, 1600, Color(0xFF80DEEA), Color(0xFFFFB3C6))
+        ))
+        addFamily(SumikkoCharacterId.CHIIKAWA, ItemCategory.SHOES, listOf(
+            SigDef("1", "핑크 곰돌이 실내화", ItemGrade.R, 200, Color(0xFFFFE4EC), Color(0xFFFF8FAB)),
+            SigDef("2", "제초 알바 장화", ItemGrade.U, 350, Color(0xFFA8E6CF), Color(0xFFFFFFFF)),
+            SigDef("3", "파자마 파티즈 슬리퍼", ItemGrade.E, 800, Color(0xFFFFCDD2), Color(0xFFFFE082)),
+            SigDef("4", "천사 날개 구두", ItemGrade.E, 800, Color(0xFFFFFEFC), Color(0xFFFF9EB5)),
+            SigDef("5", "매지컬 치이카와 유리구두", ItemGrade.L, 1600, Color(0xFFFF7EB6), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.CHIIKAWA, ItemCategory.ACCESSORY, listOf(
+            SigDef("1", "핑크 곰 포쉐트", ItemGrade.R, 200, Color(0xFFFFB3C6), Color(0xFFFFF8E1)),
+            SigDef("2", "핑크 사스마타 (토벌창)", ItemGrade.U, 350, Color(0xFFFF8FAB), Color(0xFFE0E0E0)),
+            SigDef("3", "제초 5급 자격증 배지", ItemGrade.E, 800, Color(0xFFFFE082), Color(0xFF81C784)),
+            SigDef("4", "투구벌레 친구 인형", ItemGrade.E, 800, Color(0xFFBCAAA4), Color(0xFFFFD54F)),
+            SigDef("5", "매지컬 치이카와 요술봉", ItemGrade.L, 1600, Color(0xFFFF7EB6), Color(0xFFFFE082))
+        ))
+
+        // ==================== 7. 하치와레 전용 (파란 사스마타·기타·카메라·동굴집·매지컬블루) ====================
+        addFamily(SumikkoCharacterId.HACHIWARE, ItemCategory.HAT, listOf(
+            SigDef("1", "하늘 파자마 후드", ItemGrade.R, 200, Color(0xFFD6EEFF), Color(0xFF68B7F5)),
+            SigDef("2", "리본 기타리스트 베레모", ItemGrade.U, 350, Color(0xFF68B7F5), Color(0xFFFFFFFF)),
+            SigDef("3", "카메라맨 캡모자", ItemGrade.E, 800, Color(0xFF90CAF9), Color(0xFFFFE082)),
+            SigDef("4", "매지컬 하치와레 리본관", ItemGrade.E, 800, Color(0xFF64B5F6), Color(0xFFFFE082)),
+            SigDef("5", "별빛 동굴 왕자왕관", ItemGrade.L, 1600, Color(0xFF42A5F5), Color(0xFFFFF59D))
+        ))
+        addFamily(SumikkoCharacterId.HACHIWARE, ItemCategory.FACE, listOf(
+            SigDef("1", "어떻게든 될 거야! 미소", ItemGrade.R, 200, Color(0xFF68B7F5), Color(0xFF5D4B3C)),
+            SigDef("2", "감동 초롱 하치와레눈", ItemGrade.U, 350, Color(0xFF81D4FA), Color(0xFFFFFFFF)),
+            SigDef("3", "기타 연주 흥겨운 눈", ItemGrade.E, 800, Color(0xFF64B5F6), Color(0xFFFFE082)),
+            SigDef("4", "매지컬 블루 별눈", ItemGrade.E, 800, Color(0xFF42A5F5), Color(0xFFFFFFFF)),
+            SigDef("5", "사파이어 다이아 눈망울", ItemGrade.L, 1600, Color(0xFF29B6F6), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.HACHIWARE, ItemCategory.OUTFIT, listOf(
+            SigDef("1", "파자마 파티즈 블루", ItemGrade.R, 200, Color(0xFFD6EEFF), Color(0xFFFFFFFF)),
+            SigDef("2", "요리사 앞치마 원피스", ItemGrade.U, 400, Color(0xFFBBDEFB), Color(0xFFFFE082)),
+            SigDef("3", "어쿠스틱 뮤지션 정장", ItemGrade.E, 800, Color(0xFF64B5F6), Color(0xFFFFFFFF)),
+            SigDef("4", "매지컬 하치와레 변신복", ItemGrade.E, 800, Color(0xFF4FC3F7), Color(0xFFFFE082)),
+            SigDef("5", "인어섬 블루 세이렌예복", ItemGrade.L, 1600, Color(0xFF42A5F5), Color(0xFFE1BEE7))
+        ))
+        addFamily(SumikkoCharacterId.HACHIWARE, ItemCategory.TOP, listOf(
+            SigDef("1", "파란 리본 셔츠", ItemGrade.R, 200, Color(0xFFE3F2FD), Color(0xFF64B5F6)),
+            SigDef("2", "파자마 블루 니트", ItemGrade.U, 350, Color(0xFFBBDEFB), Color(0xFFFFFFFF)),
+            SigDef("3", "동굴집 별빛 케이프", ItemGrade.E, 800, Color(0xFF64B5F6), Color(0xFFFFF59D)),
+            SigDef("4", "하치와레 세일러 자켓", ItemGrade.E, 800, Color(0xFF90CAF9), Color(0xFFFFFFFF)),
+            SigDef("5", "매지컬 블루 프릴탑", ItemGrade.L, 1600, Color(0xFF42A5F5), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.HACHIWARE, ItemCategory.BOTTOM, listOf(
+            SigDef("1", "하늘 줄무늬 반바지", ItemGrade.R, 200, Color(0xFFD6EEFF), Color(0xFFFFFFFF)),
+            SigDef("2", "요리사 블루 앞치마", ItemGrade.U, 350, Color(0xFF90CAF9), Color(0xFFFFE082)),
+            SigDef("3", "음표 체크 플리츠", ItemGrade.E, 800, Color(0xFF64B5F6), Color(0xFFFFFFFF)),
+            SigDef("4", "매지컬 블루 샤치마", ItemGrade.E, 800, Color(0xFF81D4FA), Color(0xFFFFF59D)),
+            SigDef("5", "사파이어 별빛 스커트", ItemGrade.L, 1600, Color(0xFF42A5F5), Color(0xFFE1BEE7))
+        ))
+        addFamily(SumikkoCharacterId.HACHIWARE, ItemCategory.SHOES, listOf(
+            SigDef("1", "하늘 캣 실내화", ItemGrade.R, 200, Color(0xFFD6EEFF), Color(0xFF64B5F6)),
+            SigDef("2", "파란 리본 스니커즈", ItemGrade.U, 350, Color(0xFF90CAF9), Color(0xFFFFFFFF)),
+            SigDef("3", "뮤지션 로퍼", ItemGrade.E, 800, Color(0xFF64B5F6), Color(0xFFFFE082)),
+            SigDef("4", "천사 블루 부츠", ItemGrade.E, 800, Color(0xFFBBDEFB), Color(0xFFFFFFFF)),
+            SigDef("5", "매지컬 사파이어 구두", ItemGrade.L, 1600, Color(0xFF42A5F5), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.HACHIWARE, ItemCategory.ACCESSORY, listOf(
+            SigDef("1", "파란 사스마타 (토벌창)", ItemGrade.R, 200, Color(0xFF68B7F5), Color(0xFFE0E0E0)),
+            SigDef("2", "어쿠스틱 미니 기타", ItemGrade.U, 350, Color(0xFFE0B07B), Color(0xFF8D6E63)),
+            SigDef("3", "하치와레 필름 카메라", ItemGrade.E, 800, Color(0xFF5D626B), Color(0xFF81D4FA)),
+            SigDef("4", "파란 리본 포쉐트", ItemGrade.E, 800, Color(0xFF68B7F5), Color(0xFFFFFFFF)),
+            SigDef("5", "매지컬 블루 요술봉", ItemGrade.L, 1600, Color(0xFF42A5F5), Color(0xFFFFE082))
+        ))
+
+        // ==================== 8. 우사기 전용 (황금 토벌봉·파자마옐로우·야하 에너지·피자·인어섬조개) ====================
+        addFamily(SumikkoCharacterId.USAGI, ItemCategory.HAT, listOf(
+            SigDef("1", "파자마 파티즈 옐로우후드", ItemGrade.R, 200, Color(0xFFFFF4B8), Color(0xFFFFCA28)),
+            SigDef("2", "야하~ 번개 머리띠", ItemGrade.U, 350, Color(0xFFFFD54F), Color(0xFFFF8A4C)),
+            SigDef("3", "피자 조각 모자", ItemGrade.E, 800, Color(0xFFFFCC80), Color(0xFFFF5252)),
+            SigDef("4", "매지컬 우사기 리본관", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFFFF80AB)),
+            SigDef("5", "인어섬 황금 조개왕관", ItemGrade.L, 1600, Color(0xFFFFCA28), Color(0xFFFFF8E1))
+        ))
+        addFamily(SumikkoCharacterId.USAGI, ItemCategory.FACE, listOf(
+            SigDef("1", "야하~! 장난꾸러기 눈", ItemGrade.R, 200, Color(0xFFFFCA28), Color(0xFF5D4B3C)),
+            SigDef("2", "뿌우~ 볼빵빵 표정", ItemGrade.U, 350, Color(0xFFFFB7C5), Color(0xFF5D4B3C)),
+            SigDef("3", "루랄라 별빛 선글라스", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFFFF8A4C)),
+            SigDef("4", "괴력 토벌 불꽃눈", ItemGrade.E, 800, Color(0xFFFF7043), Color(0xFFFFE082)),
+            SigDef("5", "황금 스타 매지컬눈", ItemGrade.L, 1600, Color(0xFFFFB300), Color(0xFFFFFFFF))
+        ))
+        addFamily(SumikkoCharacterId.USAGI, ItemCategory.OUTFIT, listOf(
+            SigDef("1", "파자마 파티즈 옐로우", ItemGrade.R, 200, Color(0xFFFFF4B8), Color(0xFFFFFFFF)),
+            SigDef("2", "황금 토끼 히어로복", ItemGrade.U, 400, Color(0xFFFFE082), Color(0xFFFF7043)),
+            SigDef("3", "푸딩 파티 원피스", ItemGrade.E, 800, Color(0xFFFFF59D), Color(0xFF8D6E63)),
+            SigDef("4", "매지컬 우사기 변신복", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFFFF80AB)),
+            SigDef("5", "인어섬 태양신 드레스", ItemGrade.L, 1600, Color(0xFFFFCA28), Color(0xFF81D4FA))
+        ))
+        addFamily(SumikkoCharacterId.USAGI, ItemCategory.TOP, listOf(
+            SigDef("1", "레몬 땡땡이 티", ItemGrade.R, 200, Color(0xFFFFF59D), Color(0xFFFFA726)),
+            SigDef("2", "야하! 번개 망토탑", ItemGrade.U, 350, Color(0xFFFFE082), Color(0xFFFF7043)),
+            SigDef("3", "푸딩 크림 블라우스", ItemGrade.E, 800, Color(0xFFFFF8E1), Color(0xFF8D6E63)),
+            SigDef("4", "황금 별빛 자켓", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFFFFFFFF)),
+            SigDef("5", "매지컬 우사기 프릴탑", ItemGrade.L, 1600, Color(0xFFFFCA28), Color(0xFFFF80AB))
+        ))
+        addFamily(SumikkoCharacterId.USAGI, ItemCategory.BOTTOM, listOf(
+            SigDef("1", "레몬 파자마 바지", ItemGrade.R, 200, Color(0xFFFFF4B8), Color(0xFFFFCA28)),
+            SigDef("2", "별무늬 옐로우 치마", ItemGrade.U, 350, Color(0xFFFFE082), Color(0xFFFFFFFF)),
+            SigDef("3", "푸딩 카라멜 플리츠", ItemGrade.E, 800, Color(0xFFFFF59D), Color(0xFF8D6E63)),
+            SigDef("4", "매지컬 옐로우 샤치마", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFFFFB3C6)),
+            SigDef("5", "태양빛 골드 튜튜", ItemGrade.L, 1600, Color(0xFFFFCA28), Color(0xFFFFFFFF))
+        ))
+        addFamily(SumikkoCharacterId.USAGI, ItemCategory.SHOES, listOf(
+            SigDef("1", "노란 당근 실내화", ItemGrade.R, 200, Color(0xFFFFE082), Color(0xFFFF7043)),
+            SigDef("2", "번개 하이탑 슈즈", ItemGrade.U, 350, Color(0xFFFFD54F), Color(0xFFFFFFFF)),
+            SigDef("3", "별빛 로켓 부츠", ItemGrade.E, 800, Color(0xFFFFA726), Color(0xFFFFF59D)),
+            SigDef("4", "푸딩 리본 슈즈", ItemGrade.E, 800, Color(0xFFFFF59D), Color(0xFF8D6E63)),
+            SigDef("5", "황금 날개 스니커즈", ItemGrade.L, 1600, Color(0xFFFFCA28), Color(0xFFFFFFFF))
+        ))
+        addFamily(SumikkoCharacterId.USAGI, ItemCategory.ACCESSORY, listOf(
+            SigDef("1", "우사기 황금 토벌봉", ItemGrade.R, 200, Color(0xFFFFD54F), Color(0xFFFF8A4C)),
+            SigDef("2", "거대 젤리 푸딩", ItemGrade.U, 350, Color(0xFFFFF59D), Color(0xFF8D6E63)),
+            SigDef("3", "야하! 피자 조각백", ItemGrade.E, 800, Color(0xFFFFCC80), Color(0xFFFF5252)),
+            SigDef("4", "노란 곰 포쉐트", ItemGrade.E, 800, Color(0xFFFFE082), Color(0xFFFFFFFF)),
+            SigDef("5", "매지컬 우사기 황금날개", ItemGrade.L, 1600, Color(0xFFFFD54F), Color(0xFFFFB3C6))
+        ))
+
+        // ==================== 9. 모몽가 & 쿠리만쥬 전용 (천사와 악마·귀여워해줘·하늘다람쥐·밤만쥬) ====================
+        addFamily(SumikkoCharacterId.MOMONGA, ItemCategory.HAT, listOf(
+            SigDef("1", "귀여워해 줘! 하트핀", ItemGrade.R, 200, Color(0xFFFF80AB), Color(0xFFFFFFFF)),
+            SigDef("2", "꼬마 악마 뿔 머리띠", ItemGrade.U, 350, Color(0xFF7E57C2), Color(0xFFFF80AB)),
+            SigDef("3", "밤만쥬 모자", ItemGrade.E, 800, Color(0xFFA86F44), Color(0xFFFFF5E1)),
+            SigDef("4", "천사와 악마 반반관", ItemGrade.E, 800, Color(0xFF9ED5F8), Color(0xFF7E57C2)),
+            SigDef("5", "데빌 프린세스 왕관", ItemGrade.L, 1600, Color(0xFF9575CD), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.MOMONGA, ItemCategory.FACE, listOf(
+            SigDef("1", "귀여운 척 애교눈", ItemGrade.R, 200, Color(0xFF9ED5F8), Color(0xFFFF80AB)),
+            SigDef("2", "하~ 상쾌한 미소", ItemGrade.U, 350, Color(0xFFFFB7C5), Color(0xFF5D4B3C)),
+            SigDef("3", "심술궂은 윙크", ItemGrade.E, 800, Color(0xFFAB47BC), Color(0xFFFFE082)),
+            SigDef("4", "악마 하트 뿅뿅눈", ItemGrade.E, 800, Color(0xFF7E57C2), Color(0xFFFF80AB)),
+            SigDef("5", "퍼플 다이아 매혹눈", ItemGrade.L, 1600, Color(0xFF9C27B0), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.MOMONGA, ItemCategory.OUTFIT, listOf(
+            SigDef("1", "복슬 다람쥐 잠옷", ItemGrade.R, 200, Color(0xFF9ED5F8), Color(0xFFFFFFFF)),
+            SigDef("2", "밤만쥬 간식 앞치마복", ItemGrade.U, 400, Color(0xFFD7B99E), Color(0xFFA86F44)),
+            SigDef("3", "꼬마 악마 코스튬", ItemGrade.E, 800, Color(0xFF7E57C2), Color(0xFFFF80AB)),
+            SigDef("4", "천사와 악마 파티복", ItemGrade.E, 800, Color(0xFFB39DDB), Color(0xFFFFE082)),
+            SigDef("5", "퍼플 퀸 로열드레스", ItemGrade.L, 1600, Color(0xFF9575CD), Color(0xFFFFCDD2))
+        ))
+        addFamily(SumikkoCharacterId.MOMONGA, ItemCategory.TOP, listOf(
+            SigDef("1", "하늘 복슬 케이프", ItemGrade.R, 200, Color(0xFFBBDEFB), Color(0xFFFFFFFF)),
+            SigDef("2", "데빌 리본 블라우스", ItemGrade.U, 350, Color(0xFFD1C4E9), Color(0xFF7E57C2)),
+            SigDef("3", "밤만쥬 체크 조끼", ItemGrade.E, 800, Color(0xFFD7CCC8), Color(0xFFA86F44)),
+            SigDef("4", "퍼플 글리터 가디건", ItemGrade.E, 800, Color(0xFFCE93D8), Color(0xFFFFE082)),
+            SigDef("5", "악마 프린세스 코르셋", ItemGrade.L, 1600, Color(0xFF7E57C2), Color(0xFFFF80AB))
+        ))
+        addFamily(SumikkoCharacterId.MOMONGA, ItemCategory.BOTTOM, listOf(
+            SigDef("1", "하늘 복슬 치마", ItemGrade.R, 200, Color(0xFFBBDEFB), Color(0xFFFFFFFF)),
+            SigDef("2", "보라 체크 플리츠", ItemGrade.U, 350, Color(0xFFD1C4E9), Color(0xFF7E57C2)),
+            SigDef("3", "꼬마 악마 레이스치마", ItemGrade.E, 800, Color(0xFF9575CD), Color(0xFFFF80AB)),
+            SigDef("4", "밤만쥬 도트 스커트", ItemGrade.E, 800, Color(0xFFE0C097), Color(0xFFA86F44)),
+            SigDef("5", "퍼플 오로라 샤치마", ItemGrade.L, 1600, Color(0xFFAB47BC), Color(0xFF81D4FA))
+        ))
+        addFamily(SumikkoCharacterId.MOMONGA, ItemCategory.SHOES, listOf(
+            SigDef("1", "복슬 솜털 실내화", ItemGrade.R, 200, Color(0xFFE3F2FD), Color(0xFF9ED5F8)),
+            SigDef("2", "보라 리본 구두", ItemGrade.U, 350, Color(0xFFCE93D8), Color(0xFFFFFFFF)),
+            SigDef("3", "데빌 하트 부츠", ItemGrade.E, 800, Color(0xFF7E57C2), Color(0xFFFF80AB)),
+            SigDef("4", "밤만쥬 갈색 로퍼", ItemGrade.E, 800, Color(0xFFA86F44), Color(0xFFFFE082)),
+            SigDef("5", "퍼플 크리스탈 유리구두", ItemGrade.L, 1600, Color(0xFFAB47BC), Color(0xFFFFE082))
+        ))
+        addFamily(SumikkoCharacterId.MOMONGA, ItemCategory.ACCESSORY, listOf(
+            SigDef("1", "맛있는 간식 바구니", ItemGrade.R, 200, Color(0xFFD7B99E), Color(0xFFFF80AB)),
+            SigDef("2", "데빌 하트 삼지창", ItemGrade.U, 350, Color(0xFF7E57C2), Color(0xFFFF80AB)),
+            SigDef("3", "하늘다람쥐 꼬리백", ItemGrade.E, 800, Color(0xFF9ED5F8), Color(0xFFFFFFFF)),
+            SigDef("4", "보라 천사악마 요술봉", ItemGrade.E, 800, Color(0xFF9575CD), Color(0xFFFFE082)),
+            SigDef("5", "천사와 악마 박쥐날개", ItemGrade.L, 1600, Color(0xFF7E57C2), Color(0xFFFFB3C6))
+        ))
+
+        // ==================== 10. 랏코 & 시사 전용 (토벌 1위 검·딸기 파르페·라멘 부타·오키나와) ====================
+        addFamily(SumikkoCharacterId.RAKKO, ItemCategory.HAT, listOf(
+            SigDef("1", "라멘 부타 머리띠", ItemGrade.R, 200, Color(0xFFFFFEFC), Color(0xFFFF5252)),
+            SigDef("2", "딸기 파르페 모자", ItemGrade.U, 350, Color(0xFFFFB3C6), Color(0xFFFFF8E1)),
+            SigDef("3", "오키나와 히비스커스관", ItemGrade.E, 800, Color(0xFFFF7043), Color(0xFFFFE082)),
+            SigDef("4", "토벌 1위 기사 투구", ItemGrade.E, 800, Color(0xFFFFD54F), Color(0xFFE0E0E0)),
+            SigDef("5", "황금 마스터 랭킹왕관", ItemGrade.L, 1600, Color(0xFFFFB300), Color(0xFFFF5252))
+        ))
+        addFamily(SumikkoCharacterId.RAKKO, ItemCategory.FACE, listOf(
+            SigDef("1", "든든한 랭커 미소", ItemGrade.R, 200, Color(0xFFC29B76), Color(0xFF5D4B3C)),
+            SigDef("2", "파르페 보고 반짝눈", ItemGrade.U, 350, Color(0xFFFF8FAB), Color(0xFFFFE082)),
+            SigDef("3", "라멘 스승님 존경눈", ItemGrade.E, 800, Color(0xFFFFA959), Color(0xFFFFFFFF)),
+            SigDef("4", "토벌 1위 결의 눈빛", ItemGrade.E, 800, Color(0xFFFFCA28), Color(0xFF5D4B3C)),
+            SigDef("5", "골드 히어로 스타눈", ItemGrade.L, 1600, Color(0xFFFFB300), Color(0xFFFF5252))
+        ))
+        addFamily(SumikkoCharacterId.RAKKO, ItemCategory.OUTFIT, listOf(
+            SigDef("1", "라멘 부타 알바 유니폼", ItemGrade.R, 200, Color(0xFF5D4B3C), Color(0xFFFF5252)),
+            SigDef("2", "오키나와 시사 전통복", ItemGrade.U, 400, Color(0xFFFFCC80), Color(0xFFFF7043)),
+            SigDef("3", "딸기 파르페 스위트복", ItemGrade.E, 800, Color(0xFFFFCDD2), Color(0xFFFFF8E1)),
+            SigDef("4", "토벌 1위 로열 기사복", ItemGrade.E, 800, Color(0xFFFFF8E1), Color(0xFFFFCA28)),
+            SigDef("5", "전설의 랭킹1위 망토복", ItemGrade.L, 1600, Color(0xFFFFB300), Color(0xFFFF5252))
+        ))
+        addFamily(SumikkoCharacterId.RAKKO, ItemCategory.TOP, listOf(
+            SigDef("1", "라멘 가게 티셔츠", ItemGrade.R, 200, Color(0xFF5D4B3C), Color(0xFFFFFFFF)),
+            SigDef("2", "딸기 크림 니트", ItemGrade.U, 350, Color(0xFFFFCDD2), Color(0xFFFFFFFF)),
+            SigDef("3", "오키나와 알로하 셔츠", ItemGrade.E, 800, Color(0xFFFFCC80), Color(0xFFFF7043)),
+            SigDef("4", "랏코 드라이버 자켓", ItemGrade.E, 800, Color(0xFFD7CCC8), Color(0xFFFFCA28)),
+            SigDef("5", "토벌 1위 황금 튜닉", ItemGrade.L, 1600, Color(0xFFFFB300), Color(0xFFFF5252))
+        ))
+        addFamily(SumikkoCharacterId.RAKKO, ItemCategory.BOTTOM, listOf(
+            SigDef("1", "라멘 부타 허리앞치마", ItemGrade.R, 200, Color(0xFF5D4B3C), Color(0xFFFF5252)),
+            SigDef("2", "딸기 생크림 치마", ItemGrade.U, 350, Color(0xFFFFE4EC), Color(0xFFFF6B8B)),
+            SigDef("3", "오키나와 꽃무늬 치마", ItemGrade.E, 800, Color(0xFFFFE0B2), Color(0xFFFF7043)),
+            SigDef("4", "기사단 체크 플리츠", ItemGrade.E, 800, Color(0xFFFFF8E1), Color(0xFFFFCA28)),
+            SigDef("5", "골드 랭커 벨벳치마", ItemGrade.L, 1600, Color(0xFFFFB300), Color(0xFFFF5252))
+        ))
+        addFamily(SumikkoCharacterId.RAKKO, ItemCategory.SHOES, listOf(
+            SigDef("1", "라멘 가게 장화", ItemGrade.R, 200, Color(0xFF5D4B3C), Color(0xFFFFFFFF)),
+            SigDef("2", "딸기 크림 슈즈", ItemGrade.U, 350, Color(0xFFFFCDD2), Color(0xFFFF6B8B)),
+            SigDef("3", "오키나와 꽃 샌들", ItemGrade.E, 800, Color(0xFFFFCC80), Color(0xFFFF7043)),
+            SigDef("4", "토벌 기사 롱부츠", ItemGrade.E, 800, Color(0xFF8D6E63), Color(0xFFFFCA28)),
+            SigDef("5", "황금 1위 히어로부츠", ItemGrade.L, 1600, Color(0xFFFFB300), Color(0xFFFF5252))
+        ))
+        addFamily(SumikkoCharacterId.RAKKO, ItemCategory.ACCESSORY, listOf(
+            SigDef("1", "라멘 부타 그릇", ItemGrade.R, 200, Color(0xFFFF5252), Color(0xFFFFF59D)),
+            SigDef("2", "특대 딸기 파르페", ItemGrade.U, 350, Color(0xFFFFB3C6), Color(0xFFFFF8E1)),
+            SigDef("3", "슈퍼 알바 자격증", ItemGrade.E, 800, Color(0xFFFFE082), Color(0xFFFF7043)),
+            SigDef("4", "랏코 미니 자동차 키링", ItemGrade.E, 800, Color(0xFF90CAF9), Color(0xFFFFD54F)),
+            SigDef("5", "토벌 1위 황금 대검", ItemGrade.L, 1600, Color(0xFFFFCA28), Color(0xFFFF5252))
         ))
     }
 

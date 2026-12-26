@@ -21,3 +21,12 @@ val SumikkoBorder = Color(0xFFE7D8C9)
 val SumikkoError = Color(0xFFE57373)
 val SumikkoSuccess = Color(0xFF66BB6A)
 val SumikkoComboOrange = Color(0xFFFF8A4C)
+
+// Chiikawa inspired cotton-candy pastel palette
+val ChiikawaCream = Color(0xFFFFF9FC)
+val ChiikawaPink = Color(0xFFFFD9E8)
+val ChiikawaPinkAccent = Color(0xFFFF7EB6)
+val ChiikawaSky = Color(0xFFD6EEFF)
+val ChiikawaSkyAccent = Color(0xFF68B7F5)
+val ChiikawaYellow = Color(0xFFFFF4B8)
+val ChiikawaMint = Color(0xFFDDF7EC)

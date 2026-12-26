@@ -50,6 +50,8 @@ import com.jjstudy.app.ui.home.HomeScreen
 import com.jjstudy.app.ui.math.MathQuizScreen
 import com.jjstudy.app.ui.math.MathSetupScreen
 import com.jjstudy.app.ui.math.QuizResultScreen
+import com.jjstudy.app.ui.theme.AppTheme
+import com.jjstudy.app.ui.theme.JJStudyTheme
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
 import kotlinx.coroutines.launch
@@ -100,6 +102,7 @@ fun JJStudyApp(
     }
     val allItemIds = remember { ShopCatalog.items.map { it.id }.toSet() }
 
+    JJStudyTheme(appTheme = userState.appTheme) {
     NavHost(
         navController = navController,
         startDestination = Routes.HOME
@@ -111,6 +114,10 @@ fun JJStudyApp(
                 unlockedCharacterCount = effectiveUnlockedCharacters.size,
                 quizSettings = userState.quizSettings,
                 developerMode = userState.developerMode,
+                appTheme = userState.appTheme,
+                onChangeAppTheme = { theme ->
+                    scope.launch { prefsRepo.setAppTheme(theme) }
+                },
                 onSettingsChange = { updated ->
                     scope.launch { prefsRepo.saveQuizSettings(updated) }
                 },
@@ -162,6 +169,9 @@ fun JJStudyApp(
                 developerMode = userState.developerMode,
                 onToggleDeveloperMode = { enabled ->
                     scope.launch { prefsRepo.setDeveloperMode(enabled) }
+                },
+                onChangeAppTheme = { theme ->
+                    scope.launch { prefsRepo.setAppTheme(theme) }
                 },
                 onResetAllData = {
                     scope.launch {
@@ -283,6 +293,9 @@ fun JJStudyApp(
                 developerMode = userState.developerMode,
                 onToggleDeveloperMode = { enabled ->
                     scope.launch { prefsRepo.setDeveloperMode(enabled) }
+                },
+                onChangeAppTheme = { theme ->
+                    scope.launch { prefsRepo.setAppTheme(theme) }
                 },
                 onResetAllData = {
                     scope.launch {
@@ -480,5 +493,6 @@ fun JJStudyApp(
                 onPlayButtonSound = { soundManager.playButton() }
             )
         }
+    }
     }
 }

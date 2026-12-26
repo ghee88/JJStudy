@@ -2,14 +2,19 @@ package com.jjstudy.app.domain.model
 
 import androidx.compose.ui.graphics.Color
 
+enum class CharacterSeries(val id: String, val label: String, val emoji: String) {
+    SUMIKKO("sumikko", "스미코구라시", "🐻"),
+    CHIIKAWA("chiikawa", "치이카와", "🐹")
+}
+
 enum class SumikkoCharacterId(val id: String) {
-    // 메인 5종
+    // 스미코구라시 메인 5종
     SHIROKUMA("shirokuma"),
     PENGUIN("penguin"),
     TONKATSU("tonkatsu"),
     NEKO("neko"),
     TOKAGE("tokage"),
-    // 서브(미니코) 11종
+    // 스미코구라시 서브(미니코) 11종
     EBIFURAI("ebifurai"),
     TAPIOCA("tapioca"),
     FUROSHIKI("furoshiki"),
@@ -20,7 +25,16 @@ enum class SumikkoCharacterId(val id: String) {
     SUZUME("suzume"),
     YAMA("yama"),
     AJIFURAI("ajifurai"),
-    MOGURA("mogura");
+    MOGURA("mogura"),
+    // 치이카와 8종
+    CHIIKAWA("chiikawa"),
+    HACHIWARE("hachiware"),
+    USAGI("usagi"),
+    MOMONGA("momonga"),
+    KURIMANJU("kurimanju"),
+    RAKKO("rakko"),
+    SHISA("shisa"),
+    KANI("kani");
 
     companion object {
         fun fromId(id: String?): SumikkoCharacterId =
@@ -35,7 +49,8 @@ data class SumikkoCharacter(
     val bodyColor: Color,
     val accentColor: Color,
     val cardBgColor: Color,
-    val isSubCharacter: Boolean = false
+    val isSubCharacter: Boolean = false,
+    val series: CharacterSeries = CharacterSeries.SUMIKKO
 )
 
 enum class ItemCategory(val id: String, val label: String, val emoji: String) {

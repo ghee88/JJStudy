@@ -45,6 +45,7 @@ import com.jjstudy.app.domain.model.QuizSettings
 import com.jjstudy.app.ui.components.CommonTopBar
 import com.jjstudy.app.ui.components.SumikkoBackground
 import com.jjstudy.app.ui.math.QuizSettingsSheet
+import com.jjstudy.app.ui.theme.AppTheme
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
 import com.jjstudy.app.ui.theme.SumikkoBrownLight
@@ -71,6 +72,7 @@ fun HanjaSetupScreen(
     onBackClick: () -> Unit,
     developerMode: Boolean = false,
     onToggleDeveloperMode: (Boolean) -> Unit = {},
+    onChangeAppTheme: ((AppTheme) -> Unit)? = null,
     onResetAllData: () -> Unit = {},
     onPlayButtonSound: () -> Unit = {}
 ) {
@@ -367,6 +369,7 @@ fun HanjaSetupScreen(
             },
             developerMode = developerMode,
             onToggleDeveloperMode = onToggleDeveloperMode,
+            onChangeAppTheme = onChangeAppTheme,
             onResetAllData = onResetAllData
         )
     }

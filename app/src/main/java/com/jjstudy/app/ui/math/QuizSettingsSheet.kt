@@ -57,6 +57,10 @@ import com.jjstudy.app.domain.model.MathTopic
 import com.jjstudy.app.domain.model.QuestionOrder
 import com.jjstudy.app.domain.model.QuizSettings
 import com.jjstudy.app.domain.model.WrongAnswerMode
+import com.jjstudy.app.ui.theme.AppTheme
+import com.jjstudy.app.ui.theme.ChiikawaPink
+import com.jjstudy.app.ui.theme.ChiikawaPinkAccent
+import com.jjstudy.app.ui.theme.LocalAppTheme
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
 import com.jjstudy.app.ui.theme.SumikkoBrownLight
@@ -81,6 +85,8 @@ fun QuizSettingsSheet(
     onApply: (QuizSettings) -> Unit,
     developerMode: Boolean = false,
     onToggleDeveloperMode: ((Boolean) -> Unit)? = null,
+    appTheme: AppTheme = LocalAppTheme.current,
+    onChangeAppTheme: ((AppTheme) -> Unit)? = null,
     onResetAllData: (() -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -338,6 +344,29 @@ fun QuizSettingsSheet(
 
             // 2. 공통(글로벌) 설정
             SectionHeader(title = "🌟 공통 설정")
+
+            // 앱 테마 선택 (스미코구라시 ↔ 치이카와)
+            if (onChangeAppTheme != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(text = "🎨 앱 테마 선택", style = MaterialTheme.typography.labelLarge)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AppTheme.entries.forEach { themeOption ->
+                            val selected = appTheme == themeOption
+                            SelectablePill(
+                                text = "${themeOption.emoji} ${themeOption.label}",
+                                selected = selected,
+                                selectedColor = if (themeOption == AppTheme.CHIIKAWA) ChiikawaPink else SumikkoMint,
+                                selectedBorder = if (themeOption == AppTheme.CHIIKAWA) ChiikawaPinkAccent else SumikkoMintDark,
+                                modifier = Modifier.weight(1f),
+                                onClick = { onChangeAppTheme(themeOption) }
+                            )
+                        }
+                    }
+                }
+            }
 
             // 전체 문항 수 (최소 10문항)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
