@@ -362,7 +362,7 @@ fun MathQuizScreen(
                             onDismissRequest = { showTopicMenu = false },
                             containerColor = Color.White
                         ) {
-                            MathTopic.entries.forEach { topicOption ->
+                            MathTopic.mathTopics.forEach { topicOption ->
                                 DropdownMenuItem(
                                     text = {
                                         Text(

@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.jjstudy.app.domain.model.AddSubOperation
 import com.jjstudy.app.domain.model.CarryOption
+import com.jjstudy.app.domain.model.HanjaGrade
+import com.jjstudy.app.domain.model.HanjaRangeMode
 import com.jjstudy.app.domain.model.QuestionOrder
 import com.jjstudy.app.domain.model.QuizSettings
 import com.jjstudy.app.domain.model.WrongAnswerMode
@@ -66,6 +68,8 @@ class UserPrefsRepository(private val context: Context) {
         val ADD_LEFT_DIGITS = intPreferencesKey("qs_add_left_digits")
         val ADD_RIGHT_DIGITS = intPreferencesKey("qs_add_right_digits")
         val ADD_CARRY = stringPreferencesKey("qs_add_carry")
+        val HANJA_GRADE = stringPreferencesKey("qs_hanja_grade")
+        val HANJA_RANGE = stringPreferencesKey("qs_hanja_range")
         val DEVELOPER_MODE = booleanPreferencesKey("developer_mode")
     }
 
@@ -92,7 +96,10 @@ class UserPrefsRepository(private val context: Context) {
             additionLeftDigits = prefs[Keys.ADD_LEFT_DIGITS] ?: 2,
             additionRightDigits = prefs[Keys.ADD_RIGHT_DIGITS] ?: 1,
             additionCarryOption = prefs[Keys.ADD_CARRY]?.let { runCatching { CarryOption.valueOf(it) }.getOrNull() }
-                ?: CarryOption.ALL
+                ?: CarryOption.ALL,
+            hanjaGrade = HanjaGrade.fromCode(prefs[Keys.HANJA_GRADE]),
+            hanjaRangeMode = prefs[Keys.HANJA_RANGE]?.let { runCatching { HanjaRangeMode.valueOf(it) }.getOrNull() }
+                ?: HanjaRangeMode.CUMULATIVE
         ).normalized()
 
         val unlockedChars = prefs[Keys.UNLOCKED_CHARS] ?: emptySet()
@@ -155,6 +162,8 @@ class UserPrefsRepository(private val context: Context) {
             prefs[Keys.ADD_LEFT_DIGITS] = norm.additionLeftDigits
             prefs[Keys.ADD_RIGHT_DIGITS] = norm.additionRightDigits
             prefs[Keys.ADD_CARRY] = norm.additionCarryOption.name
+            prefs[Keys.HANJA_GRADE] = norm.hanjaGrade.code
+            prefs[Keys.HANJA_RANGE] = norm.hanjaRangeMode.name
         }
     }
 

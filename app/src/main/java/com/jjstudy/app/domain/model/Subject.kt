@@ -1,8 +1,10 @@
 package com.jjstudy.app.domain.model
 
 import androidx.compose.ui.graphics.Color
+import com.jjstudy.app.ui.theme.SumikkoCoinGold
 import com.jjstudy.app.ui.theme.SumikkoMint
 import com.jjstudy.app.ui.theme.SumikkoMintDark
+import com.jjstudy.app.ui.theme.SumikkoYellow
 
 /**
  * 확장 가능한 과목 모델. 향후 국어, 영어 등을 추가할 수 있습니다.
@@ -23,6 +25,15 @@ enum class Subject(
         emoji = "🧮",
         containerColor = SumikkoMint,
         accentColor = SumikkoMintDark,
+        enabled = true
+    ),
+    HANJA(
+        id = "hanja",
+        title = "한문",
+        subtitle = "대한검정회 8급~3급 한자 · 획순",
+        emoji = "📜",
+        containerColor = SumikkoYellow,
+        accentColor = SumikkoCoinGold,
         enabled = true
     )
 }

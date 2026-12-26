@@ -33,6 +33,8 @@ object MathProblemGenerator {
                 order = norm.multiplicationOrder,
                 random = random
             )
+
+            MathTopic.HANJA_QUIZ -> emptyList()
         }
     }
 

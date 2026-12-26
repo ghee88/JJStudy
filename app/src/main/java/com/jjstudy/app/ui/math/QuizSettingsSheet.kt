@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jjstudy.app.domain.model.AddSubOperation
 import com.jjstudy.app.domain.model.CarryOption
+import com.jjstudy.app.domain.model.HanjaGrade
+import com.jjstudy.app.domain.model.HanjaRangeMode
 import com.jjstudy.app.domain.model.MathTopic
 import com.jjstudy.app.domain.model.QuestionOrder
 import com.jjstudy.app.domain.model.QuizSettings
@@ -286,6 +288,46 @@ fun QuizSettingsSheet(
                                 selectedBorder = SumikkoMintDark,
                                 modifier = Modifier.weight(1f),
                                 onClick = { draft = draft.copy(additionCarryOption = opt) }
+                            )
+                        }
+                    }
+                }
+
+                MathTopic.HANJA_QUIZ -> {
+                    Text(
+                        text = "대한검정회 급수 선택 (8급 ~ 3급)",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        HanjaGrade.entries.forEach { grade ->
+                            SelectablePill(
+                                text = "${grade.label}(${grade.cumulativeCount}자)",
+                                selected = draft.hanjaGrade == grade,
+                                selectedColor = SumikkoPink,
+                                selectedBorder = SumikkoPinkAccent,
+                                onClick = { draft = draft.copy(hanjaGrade = grade) }
+                            )
+                        }
+                    }
+                    Text(
+                        text = "출제 범위",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        HanjaRangeMode.entries.forEach { mode ->
+                            SelectablePill(
+                                text = mode.label,
+                                selected = draft.hanjaRangeMode == mode,
+                                selectedColor = SumikkoMint,
+                                selectedBorder = SumikkoMintDark,
+                                modifier = Modifier.weight(1f),
+                                onClick = { draft = draft.copy(hanjaRangeMode = mode) }
                             )
                         }
                     }

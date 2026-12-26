@@ -99,6 +99,8 @@ object CoinCalculator {
                 }
                 DifficultyBreakdown(multiplicationMult = multM)
             }
+
+            MathTopic.HANJA_QUIZ -> DifficultyBreakdown()
         }
     }
 

@@ -43,6 +43,8 @@ import com.jjstudy.app.domain.model.SumikkoCharacterId
 import com.jjstudy.app.ui.character.CharacterDetailScreen
 import com.jjstudy.app.ui.character.CharacterListScreen
 import com.jjstudy.app.ui.character.canvas.SumikkoCharacterCanvas
+import com.jjstudy.app.ui.hanja.HanjaQuizScreen
+import com.jjstudy.app.ui.hanja.HanjaSetupScreen
 import com.jjstudy.app.ui.history.HistoryScreen
 import com.jjstudy.app.ui.home.HomeScreen
 import com.jjstudy.app.ui.math.MathQuizScreen
@@ -56,6 +58,8 @@ object Routes {
     const val HOME = "home"
     const val MATH_SETUP = "math_setup"
     const val MATH_QUIZ = "math_quiz"
+    const val HANJA_SETUP = "hanja_setup"
+    const val HANJA_QUIZ = "hanja_quiz"
     const val QUIZ_RESULT = "quiz_result"
     const val HISTORY = "history"
     const val CHARACTER_LIST = "character_list"
@@ -123,7 +127,11 @@ fun JJStudyApp(
                 onSubjectClick = { subject ->
                     soundManager.playButton()
                     when (subject) {
-                        Subject.MATH -> navController.navigate(Routes.MATH_SETUP)
+                        Subject.MATH -> {
+                            if (lastTopic == MathTopic.HANJA_QUIZ) lastTopic = MathTopic.ADDITION_2_PLUS_1
+                            navController.navigate(Routes.MATH_SETUP)
+                        }
+                        Subject.HANJA -> navController.navigate(Routes.HANJA_SETUP)
                     }
                 },
                 onCharacterMenuClick = {
@@ -256,6 +264,125 @@ fun JJStudyApp(
             )
         }
 
+        composable(Routes.HANJA_SETUP) {
+            HanjaSetupScreen(
+                coins = userState.coins,
+                settings = userState.quizSettings,
+                onSettingsChange = { updated ->
+                    scope.launch { prefsRepo.saveQuizSettings(updated) }
+                },
+                onStartGame = {
+                    lastTopic = MathTopic.HANJA_QUIZ
+                    navController.navigate(Routes.HANJA_QUIZ)
+                },
+                onOpenHistory = {
+                    lastTopic = MathTopic.HANJA_QUIZ
+                    navController.navigate(Routes.HISTORY)
+                },
+                onBackClick = { navController.popBackStack() },
+                developerMode = userState.developerMode,
+                onToggleDeveloperMode = { enabled ->
+                    scope.launch { prefsRepo.setDeveloperMode(enabled) }
+                },
+                onResetAllData = {
+                    scope.launch {
+                        prefsRepo.resetAllData()
+                        database.quizRecordDao().deleteAll()
+                    }
+                },
+                onPlayButtonSound = { soundManager.playButton() }
+            )
+        }
+
+        composable(Routes.HANJA_QUIZ) {
+            val activeCharId = userState.selectedCharacterId
+            val activeCharEnum = activeCharId?.let { SumikkoCharacterId.fromId(it) }
+            val activeEquipped = activeCharId?.let { userState.equippedByCharacter[it] }.orEmpty()
+
+            HanjaQuizScreen(
+                coins = userState.coins,
+                settings = userState.quizSettings,
+                onSettingsChange = { updated ->
+                    scope.launch { prefsRepo.saveQuizSettings(updated) }
+                },
+                onCoinsEarnedRealtime = { deltaMilli ->
+                    scope.launch { prefsRepo.addMilliCoins(deltaMilli) }
+                },
+                onQuizCompleted = { result ->
+                    lastTopic = result.topic
+                    lastResult = result
+                    scope.launch {
+                        prefsRepo.addSolvedQuestions(result.totalQuestions)
+                        database.quizRecordDao().insert(QuizRecordEntity.fromResult(result))
+                    }
+                    navController.navigate(Routes.QUIZ_RESULT) {
+                        popUpTo(Routes.HANJA_QUIZ) { inclusive = true }
+                    }
+                },
+                onOpenHistory = {
+                    lastTopic = MathTopic.HANJA_QUIZ
+                    navController.navigate(Routes.HISTORY)
+                },
+                onBackClick = { navController.popBackStack() },
+                developerMode = userState.developerMode,
+                onToggleDeveloperMode = { enabled ->
+                    scope.launch { prefsRepo.setDeveloperMode(enabled) }
+                },
+                onResetAllData = {
+                    scope.launch {
+                        prefsRepo.resetAllData()
+                        database.quizRecordDao().deleteAll()
+                    }
+                    navController.popBackStack(Routes.HOME, inclusive = false)
+                },
+                onPlayButtonSound = { soundManager.playButton() },
+                onPlayCorrectSound = { soundManager.playCorrect() },
+                onPlayComboSound = { soundManager.playCombo() },
+                onPlayWrongSound = { soundManager.playWrong() },
+                onPlayCompleteSound = { soundManager.playComplete() },
+                characterSlot = { mood ->
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        shape = RoundedCornerShape(20.dp),
+                        color = Color.White.copy(alpha = 0.85f),
+                        border = BorderStroke(1.5.dp, SumikkoBorder)
+                    ) {
+                        if (activeCharEnum != null) {
+                            SumikkoCharacterCanvas(
+                                characterId = activeCharEnum,
+                                equippedItems = activeEquipped,
+                                isDancing = true,
+                                isLocked = false,
+                                mood = mood,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(4.dp)
+                            )
+                        } else {
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                SumikkoCharacterCanvas(
+                                    characterId = SumikkoCharacterId.SHIROKUMA,
+                                    isDancing = true,
+                                    isLocked = true,
+                                    modifier = Modifier.size(56.dp)
+                                )
+                                Text(
+                                    text = "10문제 도전!",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = SumikkoBrown
+                                )
+                            }
+                        }
+                    }
+                }
+            )
+        }
+
         composable(Routes.QUIZ_RESULT) {
             val result = lastResult
             if (result != null) {
@@ -265,7 +392,8 @@ fun JJStudyApp(
                     totalSolvedQuestions = userState.totalSolvedQuestions,
                     unlockedCharacterCount = userState.unlockedCharacterIds.size,
                     onRetryClick = {
-                        navController.navigate(Routes.MATH_QUIZ) {
+                        val targetRoute = if (result.topic == MathTopic.HANJA_QUIZ) Routes.HANJA_QUIZ else Routes.MATH_QUIZ
+                        navController.navigate(targetRoute) {
                             popUpTo(Routes.QUIZ_RESULT) { inclusive = true }
                         }
                     },

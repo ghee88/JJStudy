@@ -167,7 +167,7 @@ fun MathSetupScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    MathTopic.entries.forEach { topic ->
+                    MathTopic.mathTopics.forEach { topic ->
                         val isSelected = topic == selectedTopic
                         Surface(
                             onClick = {
@@ -406,6 +406,8 @@ fun MathSetupScreen(
                                     }
                                 }
                             }
+
+                            MathTopic.HANJA_QUIZ -> Unit
                         }
                     }
                 }

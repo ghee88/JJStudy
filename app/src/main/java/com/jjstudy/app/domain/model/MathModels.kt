@@ -17,9 +17,17 @@ enum class MathTopic(
         title = "구구단 외우기",
         shortTitle = "구구단",
         emoji = "✖️"
+    ),
+    HANJA_QUIZ(
+        id = "hanja_quiz",
+        title = "한문 급수 퀴즈",
+        shortTitle = "한문",
+        emoji = "📜"
     );
 
     companion object {
+        val mathTopics: List<MathTopic> = listOf(ADDITION_2_PLUS_1, MULTIPLICATION_TABLE)
+
         fun fromId(id: String): MathTopic =
             entries.firstOrNull { it.id == id } ?: ADDITION_2_PLUS_1
     }
@@ -69,7 +77,10 @@ data class QuizSettings(
     val addSubOperation: AddSubOperation = AddSubOperation.ADD_ONLY,
     val additionLeftDigits: Int = 2,
     val additionRightDigits: Int = 1,
-    val additionCarryOption: CarryOption = CarryOption.ALL
+    val additionCarryOption: CarryOption = CarryOption.ALL,
+    // 한문 전용 설정
+    val hanjaGrade: HanjaGrade = HanjaGrade.GRADE_8,
+    val hanjaRangeMode: HanjaRangeMode = HanjaRangeMode.CUMULATIVE
 ) {
     fun normalized(): QuizSettings = copy(
         totalQuestions = totalQuestions.coerceAtLeast(MIN_QUESTIONS),
@@ -117,6 +128,10 @@ data class QuizSettings(
             MathTopic.ADDITION_2_PLUS_1 -> {
                 val digitLabel = "${digitKorean(norm.additionLeftDigits)}/${digitKorean(norm.additionRightDigits)}"
                 "${norm.addSubOperation.label} · $digitLabel · ${norm.totalQuestions}문항$timeText"
+            }
+
+            MathTopic.HANJA_QUIZ -> {
+                "대한검정회 ${norm.hanjaGrade.label} · ${norm.hanjaRangeMode.label} · ${norm.totalQuestions}문항$timeText"
             }
         }
     }
