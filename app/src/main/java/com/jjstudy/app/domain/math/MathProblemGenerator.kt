@@ -28,7 +28,7 @@ object MathProblemGenerator {
             )
 
             MathTopic.MULTIPLICATION_TABLE -> generateMultiplication(
-                count = norm.totalQuestions,
+                count = norm.effectiveQuestionCount(MathTopic.MULTIPLICATION_TABLE),
                 tables = norm.selectedTables,
                 order = norm.multiplicationOrder,
                 random = random
@@ -197,17 +197,28 @@ object MathProblemGenerator {
 
             QuestionOrder.RANDOM -> {
                 val result = ArrayList<Pair<Int, Int>>(count)
-                var bag = pool.shuffled(random)
-                var cursor = 0
                 while (result.size < count) {
-                    if (cursor >= bag.size) {
-                        bag = pool.shuffled(random)
-                        if (bag.size > 1 && result.isNotEmpty() && bag.first() == result.last()) {
-                            bag = bag.drop(1) + bag.first()
+                    val bag = pool.shuffled(random).toMutableList()
+                    // 한 사이클 내 중복 0건 + 사이클 경계에서 직전 문제(가능하면 최근 2문제) 연속 출제 방지
+                    if (result.isNotEmpty() && bag.size > 1) {
+                        val forbidden = if (bag.size >= 3 && result.size >= 2) {
+                            setOf(result.last(), result[result.size - 2])
+                        } else {
+                            setOf(result.last())
                         }
-                        cursor = 0
+                        if (bag.first() in forbidden) {
+                            val swapIdx = bag.indexOfFirst { it !in forbidden }
+                            if (swapIdx > 0) {
+                                val tmp = bag[0]
+                                bag[0] = bag[swapIdx]
+                                bag[swapIdx] = tmp
+                            }
+                        }
                     }
-                    result.add(bag[cursor++])
+                    for (pair in bag) {
+                        if (result.size >= count) break
+                        result.add(pair)
+                    }
                 }
                 result
             }

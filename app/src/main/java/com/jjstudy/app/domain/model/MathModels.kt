@@ -63,6 +63,8 @@ data class QuizSettings(
     // 구구단 전용 설정
     val selectedTables: Set<Int> = (2..9).toSet(),
     val multiplicationOrder: QuestionOrder = QuestionOrder.RANDOM,
+    /** 구구단 순서대로/역순일 때 반복 횟수 (1회 = 선택 단 수 × 9문항) */
+    val multiplicationRepeatCount: Int = 1,
     // 덧셈/뺄셈 전용 설정 (항상 랜덤 출제)
     val addSubOperation: AddSubOperation = AddSubOperation.ADD_ONLY,
     val additionLeftDigits: Int = 2,
@@ -73,9 +75,19 @@ data class QuizSettings(
         totalQuestions = totalQuestions.coerceAtLeast(MIN_QUESTIONS),
         questionTimeLimitSeconds = questionTimeLimitSeconds.coerceAtLeast(0),
         selectedTables = selectedTables.filter { it in 2..9 }.toSet().ifEmpty { setOf(2) },
+        multiplicationRepeatCount = multiplicationRepeatCount.coerceIn(1, 5),
         additionLeftDigits = additionLeftDigits.coerceIn(1, 4),
         additionRightDigits = additionRightDigits.coerceIn(1, 4)
     )
+
+    fun effectiveQuestionCount(topic: MathTopic): Int {
+        val norm = normalized()
+        return if (topic == MathTopic.MULTIPLICATION_TABLE && norm.multiplicationOrder != QuestionOrder.RANDOM) {
+            norm.selectedTables.size * 9 * norm.multiplicationRepeatCount
+        } else {
+            norm.totalQuestions
+        }
+    }
 
     fun summaryFor(topic: MathTopic): String {
         val norm = normalized()
@@ -94,7 +106,12 @@ data class QuizSettings(
                 } else {
                     "${sorted.first()}~${sorted.last()}단(${sorted.size}개)"
                 }
-                "$tablesText · ${norm.multiplicationOrder.label} · ${norm.totalQuestions}문항$timeText"
+                val countText = if (norm.multiplicationOrder != QuestionOrder.RANDOM) {
+                    "${norm.multiplicationRepeatCount}회(${effectiveQuestionCount(topic)}문항)"
+                } else {
+                    "${norm.totalQuestions}문항"
+                }
+                "$tablesText · ${norm.multiplicationOrder.label} · $countText$timeText"
             }
 
             MathTopic.ADDITION_2_PLUS_1 -> {

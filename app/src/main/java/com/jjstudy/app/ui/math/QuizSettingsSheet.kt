@@ -184,6 +184,29 @@ fun QuizSettingsSheet(
                             )
                         }
                     }
+
+                    if (draft.multiplicationOrder != QuestionOrder.RANDOM) {
+                        val cycleSize = draft.selectedTables.size * 9
+                        Text(
+                            text = "반복 횟수 (1회 = ${cycleSize}문항)",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            (1..5).forEach { repeat ->
+                                SelectablePill(
+                                    text = "${repeat}회",
+                                    selected = draft.multiplicationRepeatCount == repeat,
+                                    selectedColor = SumikkoPink,
+                                    selectedBorder = SumikkoPinkAccent,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { draft = draft.copy(multiplicationRepeatCount = repeat) }
+                                )
+                            }
+                        }
+                    }
                 }
 
                 MathTopic.ADDITION_2_PLUS_1 -> {

@@ -87,32 +87,74 @@ class MathProblemGeneratorTest {
     }
 
     @Test
-    fun `multiplication respects selected tables and sequential or reverse order`() {
-        val seq = MathProblemGenerator.generate(
+    fun `multiplication sequential and reverse use repeat count instead of totalQuestions`() {
+        val seq1 = MathProblemGenerator.generate(
+            MathTopic.MULTIPLICATION_TABLE,
+            QuizSettings(
+                totalQuestions = 10,
+                selectedTables = setOf(2),
+                multiplicationOrder = QuestionOrder.SEQUENTIAL,
+                multiplicationRepeatCount = 1
+            )
+        )
+        assertEquals(9, seq1.size)
+        assertEquals(2, seq1.first().operandA)
+        assertEquals(1, seq1.first().operandB)
+        assertEquals(9, seq1.last().operandB)
+
+        val seq2 = MathProblemGenerator.generate(
             MathTopic.MULTIPLICATION_TABLE,
             QuizSettings(
                 totalQuestions = 10,
                 selectedTables = setOf(3),
-                multiplicationOrder = QuestionOrder.SEQUENTIAL
+                multiplicationOrder = QuestionOrder.SEQUENTIAL,
+                multiplicationRepeatCount = 2
             )
         )
-        assertEquals(10, seq.size)
-        assertEquals(3, seq[0].operandA)
-        assertEquals(1, seq[0].operandB)
-        assertEquals(9, seq[8].operandB)
-        assertEquals(1, seq[9].operandB)
+        assertEquals(18, seq2.size)
+        assertEquals(1, seq2[0].operandB)
+        assertEquals(9, seq2[8].operandB)
+        assertEquals(1, seq2[9].operandB)
+        assertEquals(9, seq2[17].operandB)
 
-        val rev = MathProblemGenerator.generate(
+        val rev1 = MathProblemGenerator.generate(
             MathTopic.MULTIPLICATION_TABLE,
             QuizSettings(
                 totalQuestions = 10,
                 selectedTables = setOf(5),
-                multiplicationOrder = QuestionOrder.REVERSE
+                multiplicationOrder = QuestionOrder.REVERSE,
+                multiplicationRepeatCount = 1
             )
         )
-        assertEquals(5, rev[0].operandA)
-        assertEquals(9, rev[0].operandB)
-        assertEquals(1, rev[8].operandB)
-        assertEquals(45, rev[0].answer)
+        assertEquals(9, rev1.size)
+        assertEquals(5, rev1[0].operandA)
+        assertEquals(9, rev1[0].operandB)
+        assertEquals(1, rev1[8].operandB)
+        assertEquals(45, rev1[0].answer)
+    }
+
+    @Test
+    fun `multiplication random has zero duplicates per cycle and never repeats consecutively`() {
+        for (seed in 1..25) {
+            val problems = MathProblemGenerator.generate(
+                MathTopic.MULTIPLICATION_TABLE,
+                QuizSettings(
+                    totalQuestions = 27,
+                    selectedTables = setOf(4),
+                    multiplicationOrder = QuestionOrder.RANDOM
+                ),
+                Random(seed)
+            )
+            assertEquals(27, problems.size)
+            for (cycle in 0 until 3) {
+                val slice = problems.subList(cycle * 9, (cycle + 1) * 9)
+                assertEquals(9, slice.map { it.operandA to it.operandB }.toSet().size)
+            }
+            for (i in 1 until problems.size) {
+                val prev = problems[i - 1].operandA to problems[i - 1].operandB
+                val curr = problems[i].operandA to problems[i].operandB
+                assertTrue("Duplicate consecutive problem $curr at index $i (seed $seed)", prev != curr)
+            }
+        }
     }
 }

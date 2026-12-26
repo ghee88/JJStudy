@@ -61,6 +61,7 @@ class UserPrefsRepository(private val context: Context) {
         val SOUND_ENABLED = booleanPreferencesKey("qs_sound_enabled")
         val SELECTED_TABLES = stringSetPreferencesKey("qs_selected_tables")
         val MULT_ORDER = stringPreferencesKey("qs_mult_order")
+        val MULT_REPEAT = intPreferencesKey("qs_mult_repeat")
         val ADD_SUB_OP = stringPreferencesKey("qs_add_sub_op")
         val ADD_LEFT_DIGITS = intPreferencesKey("qs_add_left_digits")
         val ADD_RIGHT_DIGITS = intPreferencesKey("qs_add_right_digits")
@@ -85,6 +86,7 @@ class UserPrefsRepository(private val context: Context) {
             selectedTables = tables,
             multiplicationOrder = prefs[Keys.MULT_ORDER]?.let { runCatching { QuestionOrder.valueOf(it) }.getOrNull() }
                 ?: QuestionOrder.RANDOM,
+            multiplicationRepeatCount = prefs[Keys.MULT_REPEAT] ?: 1,
             addSubOperation = prefs[Keys.ADD_SUB_OP]?.let { runCatching { AddSubOperation.valueOf(it) }.getOrNull() }
                 ?: AddSubOperation.ADD_ONLY,
             additionLeftDigits = prefs[Keys.ADD_LEFT_DIGITS] ?: 2,
@@ -148,6 +150,7 @@ class UserPrefsRepository(private val context: Context) {
             prefs[Keys.SOUND_ENABLED] = norm.soundEnabled
             prefs[Keys.SELECTED_TABLES] = norm.selectedTables.map { it.toString() }.toSet()
             prefs[Keys.MULT_ORDER] = norm.multiplicationOrder.name
+            prefs[Keys.MULT_REPEAT] = norm.multiplicationRepeatCount
             prefs[Keys.ADD_SUB_OP] = norm.addSubOperation.name
             prefs[Keys.ADD_LEFT_DIGITS] = norm.additionLeftDigits
             prefs[Keys.ADD_RIGHT_DIGITS] = norm.additionRightDigits

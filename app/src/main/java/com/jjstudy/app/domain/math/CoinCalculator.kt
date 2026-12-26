@@ -169,10 +169,10 @@ object CoinCalculator {
     }
 
     fun completionBonus(totalQuestions: Int): Int =
-        if (totalQuestions >= 10) COMPLETION_BONUS_COINS else 0
+        if (totalQuestions >= 9) COMPLETION_BONUS_COINS else 0
 
     fun perfectBonus(totalQuestions: Int, correctCount: Int): Int =
-        if (totalQuestions >= 10 && correctCount == totalQuestions) PERFECT_BONUS_COINS else 0
+        if (totalQuestions >= 9 && correctCount == totalQuestions) PERFECT_BONUS_COINS else 0
 
     /**
      * 캐릭터 해금 가격:
