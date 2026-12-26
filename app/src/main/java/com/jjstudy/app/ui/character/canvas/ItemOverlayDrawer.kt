@@ -62,6 +62,10 @@ object ItemOverlayDrawer {
         unit: Float
     ) {
         val item = ShopCatalog.itemById(itemId) ?: return
+        if (SignatureItemDrawer.isSignature(item.id)) {
+            SignatureItemDrawer.drawBackAccessory(scope, item.id, cx, cy, unit)
+            return
+        }
         val outline = Stroke(width = unit * 0.026f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
         when (item.id) {

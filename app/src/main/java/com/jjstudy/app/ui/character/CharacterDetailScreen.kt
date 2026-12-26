@@ -54,6 +54,7 @@ import com.jjstudy.app.ui.character.canvas.ItemOverlayDrawer
 import com.jjstudy.app.ui.character.canvas.SumikkoCharacterCanvas
 import com.jjstudy.app.ui.components.CommonTopBar
 import com.jjstudy.app.ui.components.SumikkoBackground
+import com.jjstudy.app.ui.theme.LocalAppPalette
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
 import com.jjstudy.app.ui.theme.SumikkoBrownLight
@@ -86,10 +87,32 @@ fun CharacterDetailScreen(
     onPlayButtonSound: () -> Unit = {}
 ) {
     val character = ShopCatalog.characterById(characterId)
+    val palette = LocalAppPalette.current
     var selectedCategory by remember { mutableStateOf(ItemCategory.HAT) }
     var isDancing by remember { mutableStateOf(true) }
     var pendingPurchase by remember { mutableStateOf<ShopItem?>(null) }
     var insufficientCoinMessage by remember { mutableStateOf<String?>(null) }
+    // 코인이 부족해도 미구매 아이템을 자유롭게 미리 입어볼 수 있는 피팅 상태
+    var previewItems by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var focusedPreviewItem by remember { mutableStateOf<ShopItem?>(null) }
+
+    val displayedEquippedItems = remember(equippedItems, previewItems) {
+        val merged = equippedItems.toMutableMap()
+        previewItems.forEach { (catId, itemId) ->
+            if (catId == ItemCategory.OUTFIT.id) {
+                merged.remove(ItemCategory.TOP.id)
+                merged.remove(ItemCategory.BOTTOM.id)
+            } else if (catId == ItemCategory.TOP.id || catId == ItemCategory.BOTTOM.id) {
+                merged.remove(ItemCategory.OUTFIT.id)
+            }
+            merged[catId] = itemId
+        }
+        merged
+    }
+
+    val activeFocusedPreview = focusedPreviewItem?.takeIf {
+        it.id !in ownedItemIds && previewItems[it.category.id] == it.id
+    }
 
     val categoryItems = remember(selectedCategory, characterId) {
         ShopCatalog.itemsForCharacterShop(selectedCategory, characterId)
@@ -143,7 +166,7 @@ fun CharacterDetailScreen(
                         ) {
                             SumikkoCharacterCanvas(
                                 characterId = characterId,
-                                equippedItems = equippedItems,
+                                equippedItems = displayedEquippedItems,
                                 isDancing = isDancing,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -270,7 +293,89 @@ fun CharacterDetailScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // 미리 입어보기(피팅) & 별도 구매하기 바
+                        if (activeFocusedPreview != null || previewItems.isNotEmpty()) {
+                            val targetItem = activeFocusedPreview ?: previewItems.values.lastOrNull()?.let { ShopCatalog.itemById(it) }
+                            if (targetItem != null) {
+                                val canAfford = coins >= targetItem.price
+                                Surface(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 8.dp),
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = palette.cardSoftBg,
+                                    border = BorderStroke(1.5.dp, palette.primaryAccent)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "👗 미리보기 중",
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = palette.primaryAccent
+                                            )
+                                            Text(
+                                                text = "[${targetItem.grade.code}] ${targetItem.name}",
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = palette.textPrimary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                        Surface(
+                                            onClick = {
+                                                onPlayButtonSound()
+                                                previewItems = emptyMap()
+                                                focusedPreviewItem = null
+                                            },
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = Color.White,
+                                            border = BorderStroke(1.2.dp, palette.border)
+                                        ) {
+                                            Text(
+                                                text = "벗기",
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = palette.textSecondary,
+                                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp)
+                                            )
+                                        }
+                                        Button(
+                                            onClick = {
+                                                onPlayButtonSound()
+                                                if (canAfford) {
+                                                    pendingPurchase = targetItem
+                                                } else {
+                                                    insufficientCoinMessage =
+                                                        "${targetItem.name}은(는) 🪙 ${targetItem.price}코인이 필요해요! (현재 ${coins}코인 · ${targetItem.price - coins}코인 부족)"
+                                                }
+                                            },
+                                            shape = RoundedCornerShape(12.dp),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = if (canAfford) palette.primaryButton else SumikkoBorder,
+                                                contentColor = if (canAfford) Color.White else SumikkoBrown
+                                            )
+                                        ) {
+                                            Text(
+                                                text = "구매하기 🪙${targetItem.price}",
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.ExtraBold
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
                         // 3-Column Items Grid
                         LazyVerticalGrid(
@@ -282,22 +387,42 @@ fun CharacterDetailScreen(
                         ) {
                             items(categoryItems, key = { it.id }) { item ->
                                 val isOwned = item.id in ownedItemIds
-                                val isEquipped = equippedItems[item.category.id] == item.id
+                                val isPreviewing = !isOwned && previewItems[item.category.id] == item.id
+                                val isEquipped = isOwned && equippedItems[item.category.id] == item.id && previewItems[item.category.id] == null
 
                                 ShopItemCard(
                                     item = item,
                                     isSignatureMatch = item.signatureCharacterId == ShopCatalog.signatureThemeOf(characterId),
                                     isOwned = isOwned,
                                     isEquipped = isEquipped,
+                                    isPreviewing = isPreviewing,
                                     onClick = {
                                         onPlayButtonSound()
                                         if (isOwned) {
+                                            previewItems = previewItems - item.category.id
+                                            if (focusedPreviewItem?.category == item.category) {
+                                                focusedPreviewItem = null
+                                            }
                                             onToggleEquipItem(item)
-                                        } else if (coins >= item.price) {
-                                            pendingPurchase = item
                                         } else {
-                                            insufficientCoinMessage =
-                                                "${item.name}은(는) 🪙 ${item.price}코인이 필요해요! (현재 ${coins}코인)"
+                                            // 미구매 아이템은 코인 여부와 관계없이 바로 미리 입어보기!
+                                            if (isPreviewing) {
+                                                previewItems = previewItems - item.category.id
+                                                if (focusedPreviewItem?.id == item.id) {
+                                                    focusedPreviewItem = null
+                                                }
+                                            } else {
+                                                val next = previewItems.toMutableMap()
+                                                if (item.category == ItemCategory.OUTFIT) {
+                                                    next.remove(ItemCategory.TOP.id)
+                                                    next.remove(ItemCategory.BOTTOM.id)
+                                                } else if (item.category == ItemCategory.TOP || item.category == ItemCategory.BOTTOM) {
+                                                    next.remove(ItemCategory.OUTFIT.id)
+                                                }
+                                                next[item.category.id] = item.id
+                                                previewItems = next
+                                                focusedPreviewItem = item
+                                            }
                                         }
                                     }
                                 )
@@ -317,6 +442,10 @@ fun CharacterDetailScreen(
             confirmButton = {
                 TextButton(onClick = {
                     onBuyAndEquipItem(item)
+                    previewItems = previewItems - item.category.id
+                    if (focusedPreviewItem?.id == item.id) {
+                        focusedPreviewItem = null
+                    }
                     pendingPurchase = null
                 }) {
                     Text("구매하기", color = SumikkoMintDark, fontWeight = FontWeight.ExtraBold)
@@ -352,15 +481,18 @@ private fun ShopItemCard(
     isSignatureMatch: Boolean,
     isOwned: Boolean,
     isEquipped: Boolean,
+    isPreviewing: Boolean,
     onClick: () -> Unit
 ) {
     val bgColor = when {
         isEquipped -> SumikkoPink
+        isPreviewing -> SumikkoYellow.copy(alpha = 0.85f)
         isOwned -> SumikkoSky.copy(alpha = 0.55f)
         else -> item.grade.cardTint
     }
     val borderColor = when {
         isEquipped -> SumikkoPinkAccent
+        isPreviewing -> SumikkoCoinGold
         isSignatureMatch -> SumikkoCoinGold
         isOwned -> SumikkoSkyAccent
         else -> item.grade.badgeColor.copy(alpha = 0.55f)
@@ -370,7 +502,7 @@ private fun ShopItemCard(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         color = bgColor,
-        border = BorderStroke(if (isEquipped || isSignatureMatch) 2.dp else 1.2.dp, borderColor)
+        border = BorderStroke(if (isEquipped || isPreviewing || isSignatureMatch) 2.2.dp else 1.2.dp, borderColor)
     ) {
         Column(
             modifier = Modifier
@@ -445,6 +577,7 @@ private fun ShopItemCard(
                 shape = RoundedCornerShape(10.dp),
                 color = when {
                     isEquipped -> SumikkoPinkAccent
+                    isPreviewing -> SumikkoCoinGold
                     isOwned -> SumikkoMint
                     else -> SumikkoYellow
                 },
@@ -453,6 +586,7 @@ private fun ShopItemCard(
                 Text(
                     text = when {
                         isEquipped -> "착용 중"
+                        isPreviewing -> "미리보기 중"
                         isOwned -> "착용하기"
                         else -> "🪙 ${item.price}"
                     },

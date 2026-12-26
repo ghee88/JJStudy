@@ -20,13 +20,20 @@ enum class MathTopic(
     ),
     HANJA_QUIZ(
         id = "hanja_quiz",
-        title = "한문 급수 퀴즈",
-        shortTitle = "한문",
+        title = "한자 외우기",
+        shortTitle = "한자 외우기",
         emoji = "📜"
+    ),
+    HANJA_MOCK_EXAM(
+        id = "hanja_mock_exam",
+        title = "한자 급수 모의고사",
+        shortTitle = "모의고사",
+        emoji = "📝"
     );
 
     companion object {
         val mathTopics: List<MathTopic> = listOf(ADDITION_2_PLUS_1, MULTIPLICATION_TABLE)
+        val hanjaTopics: List<MathTopic> = listOf(HANJA_QUIZ, HANJA_MOCK_EXAM)
 
         fun fromId(id: String): MathTopic =
             entries.firstOrNull { it.id == id } ?: ADDITION_2_PLUS_1
@@ -93,10 +100,12 @@ data class QuizSettings(
 
     fun effectiveQuestionCount(topic: MathTopic): Int {
         val norm = normalized()
-        return if (topic == MathTopic.MULTIPLICATION_TABLE && norm.multiplicationOrder != QuestionOrder.RANDOM) {
-            norm.selectedTables.size * 9 * norm.multiplicationRepeatCount
-        } else {
-            norm.totalQuestions
+        return when {
+            topic == MathTopic.MULTIPLICATION_TABLE && norm.multiplicationOrder != QuestionOrder.RANDOM ->
+                norm.selectedTables.size * 9 * norm.multiplicationRepeatCount
+            topic == MathTopic.HANJA_MOCK_EXAM ->
+                norm.hanjaGrade.mockQuestionCount
+            else -> norm.totalQuestions
         }
     }
 
@@ -132,6 +141,10 @@ data class QuizSettings(
 
             MathTopic.HANJA_QUIZ -> {
                 "대한검정회 ${norm.hanjaGrade.label} · ${norm.hanjaRangeMode.label} · ${norm.totalQuestions}문항$timeText"
+            }
+
+            MathTopic.HANJA_MOCK_EXAM -> {
+                "대한검정회 ${norm.hanjaGrade.label} 모의고사 · ${norm.hanjaGrade.mockQuestionCount}문항 · 4지선다 · ${norm.hanjaGrade.mockTimeLimitMinutes}분"
             }
         }
     }

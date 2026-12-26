@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jjstudy.app.domain.math.CoinCalculator
+import com.jjstudy.app.domain.model.MathTopic
 import com.jjstudy.app.domain.model.QuizResult
 import com.jjstudy.app.ui.components.CommonTopBar
 import com.jjstudy.app.ui.components.SumikkoBackground
@@ -78,6 +79,10 @@ fun QuizResultScreen(
             ) {
                 // Celebration header
                 val headline = when {
+                    result.topic == MathTopic.HANJA_MOCK_EXAM && result.accuracyPercent >= 70f ->
+                        "🎓 모의고사 합격! (${result.accuracyPercent.roundToInt()}점)"
+                    result.topic == MathTopic.HANJA_MOCK_EXAM ->
+                        "📝 모의고사 완주! (${result.accuracyPercent.roundToInt()}점 · 합격 70점)"
                     result.correctCount == result.totalQuestions -> "🎉 와! 만점이에요! 최고예요!"
                     result.accuracyPercent >= 80f -> "🌟 정말 잘했어요!"
                     else -> "👏 끝까지 열심히 풀었어요!"

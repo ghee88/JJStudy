@@ -30,7 +30,7 @@ enum class Subject(
     HANJA(
         id = "hanja",
         title = "한문",
-        subtitle = "대한검정회 8급~3급 한자 · 획순",
+        subtitle = "대한검정회 8급~3급 · 한자 외우기 · 모의고사",
         emoji = "📜",
         containerColor = SumikkoYellow,
         accentColor = SumikkoCoinGold,

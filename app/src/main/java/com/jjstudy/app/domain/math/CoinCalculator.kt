@@ -100,7 +100,7 @@ object CoinCalculator {
                 DifficultyBreakdown(multiplicationMult = multM)
             }
 
-            MathTopic.HANJA_QUIZ -> DifficultyBreakdown()
+            MathTopic.HANJA_QUIZ, MathTopic.HANJA_MOCK_EXAM -> DifficultyBreakdown()
         }
     }
 

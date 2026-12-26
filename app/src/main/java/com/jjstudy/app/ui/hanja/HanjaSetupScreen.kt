@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jjstudy.app.domain.hanja.HanjaMockExamGenerator
 import com.jjstudy.app.domain.model.HanjaGrade
 import com.jjstudy.app.domain.model.HanjaRangeMode
 import com.jjstudy.app.domain.model.MathTopic
@@ -61,15 +64,18 @@ import com.jjstudy.app.ui.theme.SumikkoSkyAccent
 import com.jjstudy.app.ui.theme.SumikkoYellow
 
 /**
- * 한문(대한검정회 8급 ~ 3급) 급수 선택 및 게임 시작 준비 화면.
+ * 한문(대한검정회 8급 ~ 3급) 종목 선택(한자 외우기 / 급수 모의고사) + 급수 선택 + 게임 시작 화면.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HanjaSetupScreen(
     coins: Int,
+    selectedTopic: MathTopic,
     settings: QuizSettings,
+    onSelectTopic: (MathTopic) -> Unit,
     onSettingsChange: (QuizSettings) -> Unit,
     onStartGame: () -> Unit,
-    onOpenHistory: () -> Unit,
+    onOpenHistory: (MathTopic) -> Unit,
     onBackClick: () -> Unit,
     developerMode: Boolean = false,
     onToggleDeveloperMode: (Boolean) -> Unit = {},
@@ -79,6 +85,7 @@ fun HanjaSetupScreen(
 ) {
     var showSettingsSheet by remember { mutableStateOf(false) }
     val palette = LocalAppPalette.current
+    val isMockExam = selectedTopic == MathTopic.HANJA_MOCK_EXAM
 
     SumikkoBackground {
         Column(
@@ -96,12 +103,13 @@ fun HanjaSetupScreen(
                     Text(
                         text = "📜 한문",
                         style = MaterialTheme.typography.titleLarge,
+                        color = palette.textPrimary,
                         modifier = Modifier.weight(1f)
                     )
                     Surface(
                         onClick = {
                             onPlayButtonSound()
-                            onOpenHistory()
+                            onOpenHistory(selectedTopic)
                         },
                         shape = RoundedCornerShape(14.dp),
                         color = SumikkoYellow,
@@ -132,15 +140,15 @@ fun HanjaSetupScreen(
                             showSettingsSheet = true
                         },
                         shape = CircleShape,
-                        color = SumikkoSky,
-                        border = BorderStroke(1.5.dp, SumikkoSkyAccent),
+                        color = palette.secondaryContainer,
+                        border = BorderStroke(1.5.dp, palette.secondaryAccent),
                         modifier = Modifier.size(38.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Rounded.Settings,
                                 contentDescription = "설정",
-                                tint = SumikkoBrown,
+                                tint = palette.textPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -155,11 +163,67 @@ fun HanjaSetupScreen(
                     .padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                Text(
+                    text = "종목을 선택하세요",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.textPrimary
+                )
+
+                // Topic Selector Buttons: 한자 외우기 | 모의고사
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    MathTopic.hanjaTopics.forEach { topic ->
+                        val isSelected = topic == selectedTopic
+                        Surface(
+                            onClick = {
+                                onPlayButtonSound()
+                                onSelectTopic(topic)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(86.dp),
+                            shape = RoundedCornerShape(22.dp),
+                            color = if (isSelected) {
+                                if (topic == MathTopic.HANJA_QUIZ) SumikkoMint else SumikkoPink
+                            } else {
+                                palette.cardBg
+                            },
+                            border = BorderStroke(
+                                width = if (isSelected) 2.5.dp else 1.5.dp,
+                                color = if (isSelected) {
+                                    if (topic == MathTopic.HANJA_QUIZ) SumikkoMintDark else SumikkoPinkAccent
+                                } else {
+                                    palette.border
+                                }
+                            ),
+                            shadowElevation = if (isSelected) 4.dp else 1.dp
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(text = topic.emoji, fontSize = 26.sp)
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = topic.shortTitle,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = palette.textPrimary
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Grade Selector Card (8급 ~ 3급)
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(22.dp),
-                    color = Color.White.copy(alpha = 0.94f),
-                    border = BorderStroke(2.dp, SumikkoBorder)
+                    color = palette.cardBg,
+                    border = BorderStroke(2.dp, palette.border)
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -168,12 +232,17 @@ fun HanjaSetupScreen(
                         Text(
                             text = "대한검정회 급수 선택 (8급 ~ 3급)",
                             style = MaterialTheme.typography.titleMedium,
+                            color = palette.textPrimary,
                             fontSize = 16.sp
                         )
                         Text(
-                            text = "급수가 높을수록 코인 배율이 올라가요! (×1.0 ~ ×1.7)",
+                            text = if (isMockExam) {
+                                "실제 대한검정회 시험과 동일한 문항 수 · 출제 유형으로 모의고사를 풀어요!"
+                            } else {
+                                "급수가 높을수록 코인 배율이 올라가요! (×1.0 ~ ×1.7)"
+                            },
                             fontSize = 12.sp,
-                            color = SumikkoBrownLight
+                            color = palette.textSecondary
                         )
 
                         // 3x3 Grid of 9 Grades (8급 -> 3급)
@@ -192,10 +261,10 @@ fun HanjaSetupScreen(
                                         },
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(16.dp),
-                                        color = if (selected) SumikkoYellow else SumikkoCreamWarm,
+                                        color = if (selected) SumikkoYellow else palette.cardSoftBg,
                                         border = BorderStroke(
                                             width = if (selected) 2.2.dp else 1.2.dp,
-                                            color = if (selected) SumikkoCoinGold else SumikkoBorder
+                                            color = if (selected) SumikkoCoinGold else palette.border
                                         ),
                                         shadowElevation = if (selected) 3.dp else 0.dp
                                     ) {
@@ -207,19 +276,19 @@ fun HanjaSetupScreen(
                                                 text = grade.label,
                                                 fontSize = 16.sp,
                                                 fontWeight = FontWeight.ExtraBold,
-                                                color = SumikkoBrown
+                                                color = palette.textPrimary
                                             )
                                             Text(
-                                                text = "${grade.cumulativeCount}자",
+                                                text = if (isMockExam) "${grade.mockQuestionCount}문항" else "${grade.cumulativeCount}자",
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = SumikkoBrownLight
+                                                color = palette.textSecondary
                                             )
                                             Text(
                                                 text = "×${"%.2f".format(grade.coinMultiplier).trimEnd('0').trimEnd('.')}",
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.ExtraBold,
-                                                color = SumikkoMintDark
+                                                color = palette.primaryAccent
                                             )
                                         }
                                     }
@@ -227,41 +296,91 @@ fun HanjaSetupScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(2.dp))
-
-                        Text(
-                            text = "출제 범위",
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            HanjaRangeMode.entries.forEach { mode ->
-                                val selected = settings.hanjaRangeMode == mode
-                                Surface(
-                                    onClick = {
-                                        onPlayButtonSound()
-                                        onSettingsChange(settings.copy(hanjaRangeMode = mode))
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = if (selected) SumikkoPink else SumikkoCreamWarm,
-                                    border = BorderStroke(
-                                        1.5.dp,
-                                        if (selected) SumikkoPinkAccent else SumikkoBorder
-                                    )
-                                ) {
-                                    Box(
-                                        modifier = Modifier.padding(vertical = 10.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = mode.label,
-                                            fontSize = 13.sp,
-                                            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                                            color = SumikkoBrown
+                        if (!isMockExam) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "출제 범위",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                HanjaRangeMode.entries.forEach { mode ->
+                                    val selected = settings.hanjaRangeMode == mode
+                                    Surface(
+                                        onClick = {
+                                            onPlayButtonSound()
+                                            onSettingsChange(settings.copy(hanjaRangeMode = mode))
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = if (selected) SumikkoPink else palette.cardSoftBg,
+                                        border = BorderStroke(
+                                            1.5.dp,
+                                            if (selected) SumikkoPinkAccent else palette.border
                                         )
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.padding(vertical = 10.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = mode.label,
+                                                fontSize = 13.sp,
+                                                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                                                color = palette.textPrimary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            // 대한검정회 공식 모의고사 시험 구성 안내
+                            val g = settings.hanjaGrade
+                            val sections = remember(g) { HanjaMockExamGenerator.sectionPlanFor(g) }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                color = palette.cardSoftBg,
+                                border = BorderStroke(1.5.dp, palette.border)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = "📋 대한검정회 ${g.label} 공식 출제 패턴",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = palette.textPrimary
+                                    )
+                                    Text(
+                                        text = "총 ${g.mockQuestionCount}문항 · 객관식 4지선다 · 제한 ${g.mockTimeLimitMinutes}분 · 합격 70점(${g.mockPassCount}문항↑)",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = palette.textSecondary
+                                    )
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        sections.forEach { sec ->
+                                            Surface(
+                                                shape = RoundedCornerShape(10.dp),
+                                                color = Color.White,
+                                                border = BorderStroke(1.dp, palette.border)
+                                            ) {
+                                                Text(
+                                                    text = "${sec.type.badge} ${sec.count}",
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = palette.textPrimary,
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -269,49 +388,51 @@ fun HanjaSetupScreen(
                     }
                 }
 
-                // Global Settings Summary
-                Surface(
-                    onClick = {
-                        onPlayButtonSound()
-                        showSettingsSheet = true
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = SumikkoCreamWarm.copy(alpha = 0.9f),
-                    border = BorderStroke(1.5.dp, SumikkoBorder)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                // Global Settings Summary (for 한자 외우기 mode)
+                if (!isMockExam) {
+                    Surface(
+                        onClick = {
+                            onPlayButtonSound()
+                            showSettingsSheet = true
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = palette.cardSoftBg.copy(alpha = 0.9f),
+                        border = BorderStroke(1.5.dp, palette.border)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "공통 설정 요약",
-                                fontSize = 12.sp,
-                                color = SumikkoBrownLight,
-                                fontWeight = FontWeight.Bold
-                            )
-                            val limitText = if (settings.questionTimeLimitSeconds > 0) {
-                                "제한 ${settings.questionTimeLimitSeconds}초"
-                            } else {
-                                "제한시간 없음"
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "공통 설정 요약",
+                                    fontSize = 12.sp,
+                                    color = palette.textSecondary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                val limitText = if (settings.questionTimeLimitSeconds > 0) {
+                                    "제한 ${settings.questionTimeLimitSeconds}초"
+                                } else {
+                                    "제한시간 없음"
+                                }
+                                Text(
+                                    text = "${settings.totalQuestions}문항 · $limitText · ${settings.wrongAnswerMode.label}",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = palette.textPrimary
+                                )
                             }
                             Text(
-                                text = "${settings.totalQuestions}문항 · $limitText · ${settings.wrongAnswerMode.label}",
+                                text = "변경 ⚙",
                                 fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = SumikkoBrown
+                                fontWeight = FontWeight.ExtraBold,
+                                color = palette.primaryAccent
                             )
                         }
-                        Text(
-                            text = "변경 ⚙",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = SumikkoMintDark
-                        )
                     }
                 }
             }
@@ -348,8 +469,12 @@ fun HanjaSetupScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "${settings.hanjaGrade.label} 한자 게임 시작!",
-                            fontSize = 19.sp,
+                            text = if (isMockExam) {
+                                "${settings.hanjaGrade.label} 모의고사 시작! (${settings.hanjaGrade.mockQuestionCount}문항)"
+                            } else {
+                                "${settings.hanjaGrade.label} 한자 외우기 시작!"
+                            },
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
@@ -360,7 +485,7 @@ fun HanjaSetupScreen(
 
     if (showSettingsSheet) {
         QuizSettingsSheet(
-            topic = MathTopic.HANJA_QUIZ,
+            topic = selectedTopic,
             initialSettings = settings,
             applyButtonText = "설정 저장하기",
             onDismiss = { showSettingsSheet = false },

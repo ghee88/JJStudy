@@ -301,7 +301,7 @@ fun QuizSettingsSheet(
                     }
                 }
 
-                MathTopic.HANJA_QUIZ -> {
+                MathTopic.HANJA_QUIZ, MathTopic.HANJA_MOCK_EXAM -> {
                     Text(
                         text = "대한검정회 급수 선택 (8급 ~ 3급)",
                         style = MaterialTheme.typography.labelLarge

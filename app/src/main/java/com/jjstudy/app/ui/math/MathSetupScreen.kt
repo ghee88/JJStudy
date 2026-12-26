@@ -411,7 +411,7 @@ fun MathSetupScreen(
                                 }
                             }
 
-                            MathTopic.HANJA_QUIZ -> Unit
+                            MathTopic.HANJA_QUIZ, MathTopic.HANJA_MOCK_EXAM -> Unit
                         }
                     }
                 }

@@ -306,7 +306,7 @@ object SignatureItemDrawer {
                 }
             }
 
-            // Variant 3: 게 껍데기 머리띠 등 특화 처리 + 고급 베레모/모자
+            // Variant 3: 캐릭터별 고유 E등급 모자/리본/연잎/게머리띠
             v == 3 && owner == SumikkoCharacterId.CHIIKAWA -> {
                 // 게 껍데기 핑크 머리띠 (아치 머리띠 + 귀여운 빨간 꽃게 집게!)
                 drawHeadbandArch(scope, cx, cy, unit, item.primaryColor)
@@ -316,7 +316,70 @@ object SignatureItemDrawer {
                 }
             }
 
-            // Variant 3 & 4: E등급 고급 베레모/리본/우산모자/털모자
+            v == 3 && owner == SumikkoCharacterId.SHIROKUMA -> {
+                // 후로시키 도트 리본 (오른쪽 머리에 밀착되는 큼직한 핑크 도트 리본!)
+                val rx = cx + unit * 0.18f; val ry = cy - unit * 0.35f; val r = unit * 0.15f
+                val leftLoop = Path().apply {
+                    moveTo(rx, ry)
+                    cubicTo(rx - r * 1.2f, ry - r * 0.9f, rx - r * 1.2f, ry + r * 0.9f, rx, ry)
+                    close()
+                }
+                val rightLoop = Path().apply {
+                    moveTo(rx, ry)
+                    cubicTo(rx + r * 1.2f, ry - r * 0.9f, rx + r * 1.2f, ry + r * 0.9f, rx, ry)
+                    close()
+                }
+                scope.drawPath(leftLoop, item.primaryColor); scope.drawPath(rightLoop, item.primaryColor)
+                scope.drawPath(leftLoop, SumikkoBrown, style = Stroke(unit * 0.022f))
+                scope.drawPath(rightLoop, SumikkoBrown, style = Stroke(unit * 0.022f))
+                scope.drawCircle(item.secondaryColor, unit * 0.025f, Offset(rx - r * 0.55f, ry))
+                scope.drawCircle(item.secondaryColor, unit * 0.025f, Offset(rx + r * 0.55f, ry))
+                scope.drawCircle(item.primaryColor, unit * 0.042f, Offset(rx, ry))
+                scope.drawCircle(SumikkoBrown, unit * 0.042f, Offset(rx, ry), style = Stroke(unit * 0.02f))
+            }
+
+            v == 3 && owner == SumikkoCharacterId.PENGUIN -> {
+                // 연잎 우산 모자 (넓은 연잎 + 잎맥 + 물방울!)
+                scope.drawOval(item.primaryColor, Offset(cx - unit * 0.39f, hatY - unit * 0.08f), Size(unit * 0.78f, unit * 0.18f))
+                scope.drawOval(SumikkoBrown, Offset(cx - unit * 0.39f, hatY - unit * 0.08f), Size(unit * 0.78f, unit * 0.18f), style = outline)
+                scope.drawLine(item.secondaryColor, Offset(cx - unit * 0.24f, hatY + unit * 0.01f), Offset(cx + unit * 0.24f, hatY + unit * 0.01f), unit * 0.018f)
+                scope.drawLine(item.secondaryColor, Offset(cx, hatY - unit * 0.06f), Offset(cx, hatY + unit * 0.08f), unit * 0.018f)
+                scope.drawCircle(Color(0xFF81D4FA), unit * 0.036f, Offset(cx + unit * 0.18f, hatY - unit * 0.03f))
+            }
+
+            v == 4 && owner == SumikkoCharacterId.SHIROKUMA -> {
+                // 북극 솜방울 털모자 (머리에 쏙 눌러쓴 겨울 니트 비니!)
+                drawPajamaHood(scope, cx, cy, unit, item.primaryColor, item.secondaryColor, outline)
+            }
+
+            v == 4 && owner == SumikkoCharacterId.TONKATSU -> {
+                // 황금 셰프 토크 (봉긋한 요리사 모자!)
+                scope.drawRoundRect(item.primaryColor, Offset(cx - unit * 0.22f, hatY - unit * 0.06f), Size(unit * 0.44f, unit * 0.14f), CornerRadius(unit * 0.04f, unit * 0.04f))
+                scope.drawCircle(item.primaryColor, unit * 0.125f, Offset(cx - unit * 0.12f, hatY - unit * 0.12f))
+                scope.drawCircle(item.primaryColor, unit * 0.145f, Offset(cx, hatY - unit * 0.16f))
+                scope.drawCircle(item.primaryColor, unit * 0.125f, Offset(cx + unit * 0.12f, hatY - unit * 0.12f))
+                scope.drawRoundRect(SumikkoBrown, Offset(cx - unit * 0.22f, hatY - unit * 0.06f), Size(unit * 0.44f, unit * 0.14f), CornerRadius(unit * 0.04f, unit * 0.04f), style = outline)
+                scope.drawRect(item.secondaryColor, Offset(cx - unit * 0.21f, hatY + unit * 0.01f), Size(unit * 0.42f, unit * 0.04f))
+            }
+
+            v == 4 && owner == SumikkoCharacterId.TOKAGE -> {
+                // 바다 불가사리 핀 (오른쪽 머리에 밀착되는 별 불가사리!)
+                val sx = cx + unit * 0.22f; val sy = cy - unit * 0.33f
+                val star = Path()
+                for (i in 0 until 10) {
+                    val ang = -Math.PI / 2.0 + i * Math.PI / 5.0
+                    val rad = if (i % 2 == 0) unit * 0.125f else unit * 0.055f
+                    val px = sx + (kotlin.math.cos(ang) * rad).toFloat()
+                    val py = sy + (kotlin.math.sin(ang) * rad).toFloat()
+                    if (i == 0) star.moveTo(px, py) else star.lineTo(px, py)
+                }
+                star.close()
+                scope.drawPath(star, item.primaryColor)
+                scope.drawPath(star, SumikkoBrown, style = Stroke(unit * 0.02f))
+                scope.drawCircle(item.secondaryColor, unit * 0.028f, Offset(sx, sy))
+            }
+
+            // Variant 3 & 4: E등급 고급 베레모/모자
             v == 3 || v == 4 -> {
                 scope.drawOval(item.primaryColor, Offset(cx - unit * 0.34f, hatY - unit * 0.11f), Size(unit * 0.68f, unit * 0.22f))
                 scope.drawOval(SumikkoBrown, Offset(cx - unit * 0.34f, hatY - unit * 0.11f), Size(unit * 0.68f, unit * 0.22f), style = outline)
@@ -506,13 +569,108 @@ object SignatureItemDrawer {
         }
     }
 
+    private fun isWingAccessory(owner: SumikkoCharacterId?, v: Int): Boolean =
+        v == 5 && owner in setOf(
+            SumikkoCharacterId.PENGUIN,
+            SumikkoCharacterId.NEKO,
+            SumikkoCharacterId.TOKAGE,
+            SumikkoCharacterId.USAGI,
+            SumikkoCharacterId.MOMONGA
+        )
+
+    /**
+     * L등급 시그니처 날개 악세서리(에메랄드 요정날개 / 캣 엔젤날개 / 심해 지느러미날개 / 매지컬 황금날개 / 박쥐날개)를
+     * 캐릭터 등 뒤 레이어에 자연스럽게 그립니다.
+     */
+    fun drawBackAccessory(scope: DrawScope, itemId: String, cx: Float, cy: Float, unit: Float) {
+        val item = ShopCatalog.itemById(itemId) ?: return
+        val v = variantOf(item.id)
+        val owner = item.signatureCharacterId
+        if (!isWingAccessory(owner, v)) return
+        val outline = stroke(unit, 0.024f)
+        listOf(-1f, 1f).forEach { dir ->
+            val upper = Path().apply {
+                moveTo(cx + dir * unit * 0.20f, cy + unit * 0.02f)
+                cubicTo(
+                    cx + dir * unit * 0.66f, cy - unit * 0.40f,
+                    cx + dir * unit * 0.84f, cy - unit * 0.02f,
+                    cx + dir * unit * 0.32f, cy + unit * 0.12f
+                )
+                close()
+            }
+            val lower = Path().apply {
+                moveTo(cx + dir * unit * 0.24f, cy + unit * 0.08f)
+                cubicTo(
+                    cx + dir * unit * 0.64f, cy + unit * 0.10f,
+                    cx + dir * unit * 0.60f, cy + unit * 0.38f,
+                    cx + dir * unit * 0.26f, cy + unit * 0.24f
+                )
+                close()
+            }
+            scope.drawPath(upper, item.primaryColor.copy(alpha = 0.92f))
+            scope.drawPath(upper, SumikkoBrown, style = outline)
+            scope.drawPath(lower, item.secondaryColor.copy(alpha = 0.88f))
+            scope.drawPath(lower, SumikkoBrown, style = outline)
+            scope.drawCircle(Color.White.copy(alpha = 0.78f), unit * 0.045f, Offset(cx + dir * unit * 0.52f, cy - unit * 0.08f))
+        }
+    }
+
     fun drawFrontAccessory(scope: DrawScope, itemId: String, cx: Float, cy: Float, unit: Float) {
         val item = ShopCatalog.itemById(itemId) ?: return
         val outline = stroke(unit, 0.024f)
         val v = variantOf(item.id)
         val owner = item.signatureCharacterId
+        if (isWingAccessory(owner, v)) return
         val ax = cx + unit * 0.46f
         val ay = cy + unit * 0.15f
+
+        // 스미코구라시 특색 악세서리 전용 일러스트 (목도리 / 방울 목걸이 / 오이 스틱 / 돈가스 소스병 / 연잎 우산)
+        if (owner == SumikkoCharacterId.SHIROKUMA && v == 4) {
+            // 북극 목도리 머플러 (목 둘레에 포근하게 감김!)
+            scope.drawRoundRect(item.primaryColor, Offset(cx - unit * 0.36f, cy - unit * 0.02f), Size(unit * 0.72f, unit * 0.11f), CornerRadius(unit * 0.055f, unit * 0.055f))
+            scope.drawRoundRect(SumikkoBrown, Offset(cx - unit * 0.36f, cy - unit * 0.02f), Size(unit * 0.72f, unit * 0.11f), CornerRadius(unit * 0.055f, unit * 0.055f), style = outline)
+            scope.drawRoundRect(item.primaryColor, Offset(cx + unit * 0.12f, cy + unit * 0.06f), Size(unit * 0.13f, unit * 0.22f), CornerRadius(unit * 0.04f, unit * 0.04f))
+            scope.drawRoundRect(SumikkoBrown, Offset(cx + unit * 0.12f, cy + unit * 0.06f), Size(unit * 0.13f, unit * 0.22f), CornerRadius(unit * 0.04f, unit * 0.04f), style = outline)
+            scope.drawLine(item.secondaryColor, Offset(cx - unit * 0.26f, cy + unit * 0.035f), Offset(cx + unit * 0.26f, cy + unit * 0.035f), unit * 0.024f)
+            return
+        }
+        if (owner == SumikkoCharacterId.NEKO && v == 1) {
+            // 황금 방울 목걸이 (목 둘레 핑크 리본 + 반짝이는 황금 방울!)
+            scope.drawArc(
+                color = item.primaryColor,
+                startAngle = 12f,
+                sweepAngle = 156f,
+                useCenter = false,
+                topLeft = Offset(cx - unit * 0.34f, cy - unit * 0.08f),
+                size = Size(unit * 0.68f, unit * 0.18f),
+                style = Stroke(width = unit * 0.042f, cap = StrokeCap.Round)
+            )
+            scope.drawCircle(item.secondaryColor, unit * 0.068f, Offset(cx, cy + unit * 0.10f))
+            scope.drawCircle(SumikkoBrown, unit * 0.068f, Offset(cx, cy + unit * 0.10f), style = Stroke(unit * 0.02f))
+            scope.drawLine(SumikkoBrown, Offset(cx - unit * 0.035f, cy + unit * 0.11f), Offset(cx + unit * 0.035f, cy + unit * 0.11f), unit * 0.018f)
+            return
+        }
+        if (owner == SumikkoCharacterId.PENGUIN && v == 1) {
+            // 싱싱한 오이 스틱
+            scope.drawLine(item.primaryColor, Offset(ax - unit * 0.05f, ay + unit * 0.20f), Offset(ax + unit * 0.06f, ay - unit * 0.20f), unit * 0.11f, cap = StrokeCap.Round)
+            scope.drawLine(item.secondaryColor, Offset(ax - unit * 0.03f, ay + unit * 0.14f), Offset(ax + unit * 0.04f, ay - unit * 0.14f), unit * 0.045f, cap = StrokeCap.Round)
+            return
+        }
+        if (owner == SumikkoCharacterId.PENGUIN && v == 3) {
+            // 연잎 우산
+            scope.drawLine(SumikkoBrown, Offset(ax, ay - unit * 0.26f), Offset(ax - unit * 0.02f, ay + unit * 0.20f), unit * 0.03f, cap = StrokeCap.Round)
+            scope.drawArc(item.primaryColor, 180f, 180f, true, Offset(ax - unit * 0.22f, ay - unit * 0.42f), Size(unit * 0.44f, unit * 0.26f))
+            scope.drawArc(SumikkoBrown, 180f, 180f, false, Offset(ax - unit * 0.22f, ay - unit * 0.42f), Size(unit * 0.44f, unit * 0.26f), style = outline)
+            return
+        }
+        if (owner == SumikkoCharacterId.TONKATSU && v == 1) {
+            // 특제 돈가스 소스병
+            scope.drawRoundRect(item.primaryColor, Offset(ax - unit * 0.09f, ay - unit * 0.06f), Size(unit * 0.18f, unit * 0.26f), CornerRadius(unit * 0.05f, unit * 0.05f))
+            scope.drawRoundRect(SumikkoBrown, Offset(ax - unit * 0.09f, ay - unit * 0.06f), Size(unit * 0.18f, unit * 0.26f), CornerRadius(unit * 0.05f, unit * 0.05f), style = outline)
+            scope.drawRoundRect(item.secondaryColor, Offset(ax - unit * 0.045f, ay - unit * 0.16f), Size(unit * 0.09f, unit * 0.10f), CornerRadius(unit * 0.03f, unit * 0.03f))
+            scope.drawRect(Color(0xFFFFF8E1), Offset(ax - unit * 0.07f, ay + unit * 0.02f), Size(unit * 0.14f, unit * 0.10f))
+            return
+        }
 
         // 치이카와 상징 무기: U자형 사스마타(토벌창) & 우사기 양날 토벌봉 & 랏코 황금 대검!
         if ((owner == SumikkoCharacterId.CHIIKAWA && v == 2) || (owner == SumikkoCharacterId.HACHIWARE && v == 1)) {
@@ -590,7 +748,20 @@ object SignatureItemDrawer {
             ItemCategory.TOP -> drawTop(scope, itemId, cx, cy - u * 0.10f, u * 0.96f)
             ItemCategory.BOTTOM -> drawBottom(scope, itemId, cx, cy - u * 0.28f, u * 0.94f)
             ItemCategory.SHOES -> drawShoes(scope, itemId, cx, cy - u * 0.44f, u * 1.15f)
-            ItemCategory.ACCESSORY -> drawFrontAccessory(scope, itemId, cx - u * 0.46f, cy - u * 0.15f, u * 1.15f)
+            ItemCategory.ACCESSORY -> {
+                val item = ShopCatalog.itemById(itemId)
+                val v = variantOf(itemId)
+                if (isWingAccessory(item?.signatureCharacterId, v)) {
+                    drawBackAccessory(scope, itemId, cx, cy, u * 0.65f)
+                } else if (
+                    (item?.signatureCharacterId == SumikkoCharacterId.SHIROKUMA && v == 4) ||
+                    (item?.signatureCharacterId == SumikkoCharacterId.NEKO && v == 1)
+                ) {
+                    drawFrontAccessory(scope, itemId, cx, cy - u * 0.04f, u * 1.15f)
+                } else {
+                    drawFrontAccessory(scope, itemId, cx - u * 0.46f, cy - u * 0.15f, u * 1.15f)
+                }
+            }
         }
     }
 }

@@ -34,7 +34,7 @@ object MathProblemGenerator {
                 random = random
             )
 
-            MathTopic.HANJA_QUIZ -> emptyList()
+            MathTopic.HANJA_QUIZ, MathTopic.HANJA_MOCK_EXAM -> emptyList()
         }
     }
 

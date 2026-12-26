@@ -43,6 +43,7 @@ import com.jjstudy.app.domain.model.SumikkoCharacterId
 import com.jjstudy.app.ui.character.CharacterDetailScreen
 import com.jjstudy.app.ui.character.CharacterListScreen
 import com.jjstudy.app.ui.character.canvas.SumikkoCharacterCanvas
+import com.jjstudy.app.ui.hanja.HanjaMockExamScreen
 import com.jjstudy.app.ui.hanja.HanjaQuizScreen
 import com.jjstudy.app.ui.hanja.HanjaSetupScreen
 import com.jjstudy.app.ui.history.HistoryScreen
@@ -62,6 +63,7 @@ object Routes {
     const val MATH_QUIZ = "math_quiz"
     const val HANJA_SETUP = "hanja_setup"
     const val HANJA_QUIZ = "hanja_quiz"
+    const val HANJA_MOCK_EXAM = "hanja_mock_exam"
     const val QUIZ_RESULT = "quiz_result"
     const val HISTORY = "history"
     const val CHARACTER_LIST = "character_list"
@@ -275,18 +277,24 @@ fun JJStudyApp(
         }
 
         composable(Routes.HANJA_SETUP) {
+            val hanjaTopic = if (lastTopic in MathTopic.hanjaTopics) lastTopic else MathTopic.HANJA_QUIZ
             HanjaSetupScreen(
                 coins = userState.coins,
+                selectedTopic = hanjaTopic,
                 settings = userState.quizSettings,
+                onSelectTopic = { topic -> lastTopic = topic },
                 onSettingsChange = { updated ->
                     scope.launch { prefsRepo.saveQuizSettings(updated) }
                 },
                 onStartGame = {
-                    lastTopic = MathTopic.HANJA_QUIZ
-                    navController.navigate(Routes.HANJA_QUIZ)
+                    if (hanjaTopic == MathTopic.HANJA_MOCK_EXAM) {
+                        navController.navigate(Routes.HANJA_MOCK_EXAM)
+                    } else {
+                        navController.navigate(Routes.HANJA_QUIZ)
+                    }
                 },
-                onOpenHistory = {
-                    lastTopic = MathTopic.HANJA_QUIZ
+                onOpenHistory = { topic ->
+                    lastTopic = topic
                     navController.navigate(Routes.HISTORY)
                 },
                 onBackClick = { navController.popBackStack() },
@@ -304,6 +312,67 @@ fun JJStudyApp(
                     }
                 },
                 onPlayButtonSound = { soundManager.playButton() }
+            )
+        }
+
+        composable(Routes.HANJA_MOCK_EXAM) {
+            val activeCharId = userState.selectedCharacterId
+            val activeCharEnum = activeCharId?.let { SumikkoCharacterId.fromId(it) }
+            val activeEquipped = activeCharId?.let { userState.equippedByCharacter[it] }.orEmpty()
+
+            HanjaMockExamScreen(
+                coins = userState.coins,
+                settings = userState.quizSettings,
+                onCoinsEarnedRealtime = { deltaMilli ->
+                    scope.launch { prefsRepo.addMilliCoins(deltaMilli) }
+                },
+                onQuizCompleted = { result ->
+                    lastTopic = result.topic
+                    lastResult = result
+                    scope.launch {
+                        prefsRepo.addSolvedQuestions(result.totalQuestions)
+                        database.quizRecordDao().insert(QuizRecordEntity.fromResult(result))
+                    }
+                    navController.navigate(Routes.QUIZ_RESULT) {
+                        popUpTo(Routes.HANJA_MOCK_EXAM) { inclusive = true }
+                    }
+                },
+                onBackClick = { navController.popBackStack() },
+                onPlayButtonSound = { soundManager.playButton() },
+                onPlayCorrectSound = { soundManager.playCorrect() },
+                onPlayComboSound = { soundManager.playCombo() },
+                onPlayWrongSound = { soundManager.playWrong() },
+                onPlayCompleteSound = { soundManager.playComplete() },
+                characterSlot = { mood ->
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = Color.White.copy(alpha = 0.88f),
+                        border = BorderStroke(1.5.dp, SumikkoBorder)
+                    ) {
+                        if (activeCharEnum != null) {
+                            SumikkoCharacterCanvas(
+                                characterId = activeCharEnum,
+                                equippedItems = activeEquipped,
+                                isDancing = true,
+                                isLocked = false,
+                                mood = mood,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(4.dp)
+                            )
+                        } else {
+                            SumikkoCharacterCanvas(
+                                characterId = SumikkoCharacterId.SHIROKUMA,
+                                isDancing = true,
+                                isLocked = true,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(4.dp)
+                            )
+                        }
+                    }
+                }
             )
         }
 
@@ -405,7 +474,11 @@ fun JJStudyApp(
                     totalSolvedQuestions = userState.totalSolvedQuestions,
                     unlockedCharacterCount = userState.unlockedCharacterIds.size,
                     onRetryClick = {
-                        val targetRoute = if (result.topic == MathTopic.HANJA_QUIZ) Routes.HANJA_QUIZ else Routes.MATH_QUIZ
+                        val targetRoute = when (result.topic) {
+                            MathTopic.HANJA_QUIZ -> Routes.HANJA_QUIZ
+                            MathTopic.HANJA_MOCK_EXAM -> Routes.HANJA_MOCK_EXAM
+                            else -> Routes.MATH_QUIZ
+                        }
                         navController.navigate(targetRoute) {
                             popUpTo(Routes.QUIZ_RESULT) { inclusive = true }
                         }
