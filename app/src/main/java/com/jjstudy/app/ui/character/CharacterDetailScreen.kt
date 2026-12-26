@@ -82,6 +82,7 @@ fun CharacterDetailScreen(
     equippedItems: Map<String, String>,
     onSelectAsRepresentative: () -> Unit,
     onBuyAndEquipItem: (ShopItem) -> Unit,
+    onBuyAndEquipItems: (List<ShopItem>) -> Unit = { items -> items.forEach(onBuyAndEquipItem) },
     onToggleEquipItem: (ShopItem) -> Unit,
     onBackClick: () -> Unit,
     onPlayButtonSound: () -> Unit = {}
@@ -90,7 +91,7 @@ fun CharacterDetailScreen(
     val palette = LocalAppPalette.current
     var selectedCategory by remember { mutableStateOf(ItemCategory.HAT) }
     var isDancing by remember { mutableStateOf(true) }
-    var pendingPurchase by remember { mutableStateOf<ShopItem?>(null) }
+    var pendingPurchaseItems by remember { mutableStateOf<List<ShopItem>>(emptyList()) }
     var insufficientCoinMessage by remember { mutableStateOf<String?>(null) }
     // 코인이 부족해도 미구매 아이템을 자유롭게 미리 입어볼 수 있는 피팅 상태
     var previewItems by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
@@ -110,8 +111,13 @@ fun CharacterDetailScreen(
         merged
     }
 
-    val activeFocusedPreview = focusedPreviewItem?.takeIf {
-        it.id !in ownedItemIds && previewItems[it.category.id] == it.id
+    val previewItemList = remember(previewItems, ownedItemIds) {
+        previewItems.values
+            .mapNotNull { ShopCatalog.itemById(it) }
+            .filter { it.id !in ownedItemIds }
+    }
+    val totalPreviewPrice = remember(previewItemList) {
+        previewItemList.sumOf { it.price }
     }
 
     val categoryItems = remember(selectedCategory, characterId) {
@@ -295,83 +301,90 @@ fun CharacterDetailScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        // 미리 입어보기(피팅) & 별도 구매하기 바
-                        if (activeFocusedPreview != null || previewItems.isNotEmpty()) {
-                            val targetItem = activeFocusedPreview ?: previewItems.values.lastOrNull()?.let { ShopCatalog.itemById(it) }
-                            if (targetItem != null) {
-                                val canAfford = coins >= targetItem.price
-                                Surface(
+                        // 미리 입어보기(피팅) 합산 금액 & 모두벗기 / 구매하기 바
+                        if (previewItemList.isNotEmpty()) {
+                            val canAffordAll = coins >= totalPreviewPrice
+                            val summaryName = if (previewItemList.size == 1) {
+                                "[${previewItemList.first().grade.code}] ${previewItemList.first().name}"
+                            } else {
+                                val lead = focusedPreviewItem?.takeIf { it in previewItemList } ?: previewItemList.first()
+                                "${lead.name} 외 ${previewItemList.size - 1}개"
+                            }
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 8.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                color = palette.cardSoftBg,
+                                border = BorderStroke(1.5.dp, palette.primaryAccent)
+                            ) {
+                                Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(bottom = 8.dp),
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = palette.cardSoftBg,
-                                    border = BorderStroke(1.5.dp, palette.primaryAccent)
+                                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 10.dp, vertical = 7.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "👗 미리보기 ${previewItemList.size}개 합계",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = palette.primaryAccent
+                                        )
+                                        Text(
+                                            text = summaryName,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = palette.textPrimary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Surface(
+                                        onClick = {
+                                            onPlayButtonSound()
+                                            previewItems = emptyMap()
+                                            focusedPreviewItem = null
+                                        },
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = Color.White,
+                                        border = BorderStroke(1.2.dp, palette.border)
                                     ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = "👗 미리보기 중",
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = palette.primaryAccent
-                                            )
-                                            Text(
-                                                text = "[${targetItem.grade.code}] ${targetItem.name}",
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = palette.textPrimary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                        Surface(
-                                            onClick = {
-                                                onPlayButtonSound()
-                                                previewItems = emptyMap()
-                                                focusedPreviewItem = null
+                                        Text(
+                                            text = "모두벗기",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = palette.textSecondary,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp)
+                                        )
+                                    }
+                                    Button(
+                                        onClick = {
+                                            onPlayButtonSound()
+                                            if (canAffordAll) {
+                                                pendingPurchaseItems = previewItemList
+                                            } else {
+                                                insufficientCoinMessage =
+                                                    "미리보기 중인 ${previewItemList.size}개 아이템의 합계는 🪙 ${totalPreviewPrice}코인이에요! (현재 ${coins}코인 · ${totalPreviewPrice - coins}코인 부족)"
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(12.dp),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (canAffordAll) palette.primaryButton else SumikkoBorder,
+                                            contentColor = if (canAffordAll) Color.White else SumikkoBrown
+                                        )
+                                    ) {
+                                        Text(
+                                            text = if (previewItemList.size == 1) {
+                                                "구매 🪙$totalPreviewPrice"
+                                            } else {
+                                                "모두 구매 🪙$totalPreviewPrice"
                                             },
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = Color.White,
-                                            border = BorderStroke(1.2.dp, palette.border)
-                                        ) {
-                                            Text(
-                                                text = "벗기",
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = palette.textSecondary,
-                                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp)
-                                            )
-                                        }
-                                        Button(
-                                            onClick = {
-                                                onPlayButtonSound()
-                                                if (canAfford) {
-                                                    pendingPurchase = targetItem
-                                                } else {
-                                                    insufficientCoinMessage =
-                                                        "${targetItem.name}은(는) 🪙 ${targetItem.price}코인이 필요해요! (현재 ${coins}코인 · ${targetItem.price - coins}코인 부족)"
-                                                }
-                                            },
-                                            shape = RoundedCornerShape(12.dp),
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = if (canAfford) palette.primaryButton else SumikkoBorder,
-                                                contentColor = if (canAfford) Color.White else SumikkoBrown
-                                            )
-                                        ) {
-                                            Text(
-                                                text = "구매하기 🪙${targetItem.price}",
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.ExtraBold
-                                            )
-                                        }
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
                                     }
                                 }
                             }
@@ -434,25 +447,37 @@ fun CharacterDetailScreen(
         }
     }
 
-    pendingPurchase?.let { item ->
+    if (pendingPurchaseItems.isNotEmpty()) {
+        val totalCost = pendingPurchaseItems.sumOf { it.price }
+        val itemLines = pendingPurchaseItems.joinToString("\n") { "• [${it.grade.code}] ${it.name} (🪙 ${it.price})" }
         AlertDialog(
-            onDismissRequest = { pendingPurchase = null },
-            title = { Text("[${item.grade.code}] ${item.name} 구매할까요?", fontWeight = FontWeight.Bold) },
-            text = { Text("🪙 ${item.price}코인으로 ${character.name} 전용 아이템을 구매하고 바로 착용할게요! (캐릭터별 귀속)") },
+            onDismissRequest = { pendingPurchaseItems = emptyList() },
+            title = {
+                Text(
+                    text = if (pendingPurchaseItems.size == 1) {
+                        "[${pendingPurchaseItems.first().grade.code}] ${pendingPurchaseItems.first().name} 구매할까요?"
+                    } else {
+                        "아이템 ${pendingPurchaseItems.size}개를 모두 구매할까요?"
+                    },
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text("$itemLines\n\n총 🪙 ${totalCost}코인으로 ${character.name} 전용 아이템을 구매하고 바로 착용할게요! (캐릭터별 귀속)")
+            },
             confirmButton = {
                 TextButton(onClick = {
-                    onBuyAndEquipItem(item)
-                    previewItems = previewItems - item.category.id
-                    if (focusedPreviewItem?.id == item.id) {
-                        focusedPreviewItem = null
-                    }
-                    pendingPurchase = null
+                    val toBuy = pendingPurchaseItems
+                    onBuyAndEquipItems(toBuy)
+                    previewItems = previewItems - toBuy.map { it.category.id }.toSet()
+                    focusedPreviewItem = null
+                    pendingPurchaseItems = emptyList()
                 }) {
-                    Text("구매하기", color = SumikkoMintDark, fontWeight = FontWeight.ExtraBold)
+                    Text("구매하기", color = palette.primaryButton, fontWeight = FontWeight.ExtraBold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingPurchase = null }) {
+                TextButton(onClick = { pendingPurchaseItems = emptyList() }) {
                     Text("취소", color = SumikkoBrownLight)
                 }
             },

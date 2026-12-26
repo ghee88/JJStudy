@@ -553,6 +553,23 @@ fun JJStudyApp(
                         }
                     }
                 },
+                onBuyAndEquipItems = { items ->
+                    scope.launch {
+                        var boughtAny = false
+                        for (item in items) {
+                            if (prefsRepo.buyAndEquipItem(
+                                    characterId = charId.id,
+                                    categoryId = item.category.id,
+                                    itemId = item.id,
+                                    price = item.price
+                                )
+                            ) {
+                                boughtAny = true
+                            }
+                        }
+                        if (boughtAny) soundManager.playCoin()
+                    }
+                },
                 onToggleEquipItem = { item ->
                     scope.launch {
                         prefsRepo.toggleEquipItem(
