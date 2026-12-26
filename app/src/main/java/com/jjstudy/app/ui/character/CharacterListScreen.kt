@@ -49,6 +49,7 @@ import com.jjstudy.app.ui.components.SumikkoBackground
 import com.jjstudy.app.ui.theme.AppTheme
 import com.jjstudy.app.ui.theme.ChiikawaPink
 import com.jjstudy.app.ui.theme.ChiikawaPinkAccent
+import com.jjstudy.app.ui.theme.LocalAppPalette
 import com.jjstudy.app.ui.theme.LocalAppTheme
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
@@ -77,6 +78,7 @@ fun CharacterListScreen(
     var infoMessage by remember { mutableStateOf<String?>(null) }
 
     val appTheme = LocalAppTheme.current
+    val palette = LocalAppPalette.current
     var selectedSeries by remember {
         mutableStateOf(
             if (appTheme == AppTheme.CHIIKAWA) CharacterSeries.CHIIKAWA else CharacterSeries.SUMIKKO
@@ -157,8 +159,8 @@ fun CharacterListScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 shape = RoundedCornerShape(20.dp),
-                color = Color.White.copy(alpha = 0.94f),
-                border = BorderStroke(1.5.dp, SumikkoBorder)
+                color = palette.cardBg,
+                border = BorderStroke(1.8.dp, palette.border)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),

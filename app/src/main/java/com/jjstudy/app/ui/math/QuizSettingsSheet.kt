@@ -60,6 +60,7 @@ import com.jjstudy.app.domain.model.WrongAnswerMode
 import com.jjstudy.app.ui.theme.AppTheme
 import com.jjstudy.app.ui.theme.ChiikawaPink
 import com.jjstudy.app.ui.theme.ChiikawaPinkAccent
+import com.jjstudy.app.ui.theme.LocalAppPalette
 import com.jjstudy.app.ui.theme.LocalAppTheme
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
@@ -89,6 +90,7 @@ fun QuizSettingsSheet(
     onChangeAppTheme: ((AppTheme) -> Unit)? = null,
     onResetAllData: (() -> Unit)? = null
 ) {
+    val palette = LocalAppPalette.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var draft by remember(initialSettings) { mutableStateOf(initialSettings.normalized()) }
     var showResetConfirmDialog by remember { mutableStateOf(false) }
@@ -99,7 +101,7 @@ fun QuizSettingsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = SumikkoCream,
+        containerColor = palette.sheetBg,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
@@ -546,7 +548,7 @@ fun QuizSettingsSheet(
                         onCheckedChange = { draft = draft.copy(soundEnabled = it) },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.White,
-                            checkedTrackColor = SumikkoMintDark
+                            checkedTrackColor = palette.primaryButton
                         )
                     )
                 }
@@ -562,7 +564,7 @@ fun QuizSettingsSheet(
                     .height(52.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = SumikkoMintDark,
+                    containerColor = palette.primaryButton,
                     contentColor = Color.White
                 )
             ) {
@@ -716,11 +718,12 @@ fun QuizSettingsSheet(
 
 @Composable
 private fun SectionHeader(title: String) {
+    val palette = LocalAppPalette.current
     Text(
         text = title,
         style = MaterialTheme.typography.titleMedium,
         fontSize = 17.sp,
-        color = SumikkoBrown
+        color = palette.textPrimary
     )
 }
 
@@ -733,12 +736,13 @@ private fun SelectablePill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalAppPalette.current
     Surface(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
         color = if (selected) selectedColor else Color.White,
-        border = BorderStroke(1.5.dp, if (selected) selectedBorder else SumikkoBorder)
+        border = BorderStroke(1.5.dp, if (selected) selectedBorder else palette.border)
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
@@ -748,7 +752,7 @@ private fun SelectablePill(
                 text = text,
                 fontSize = 12.sp,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                color = SumikkoBrown,
+                color = palette.textPrimary,
                 maxLines = 1
             )
         }
@@ -761,12 +765,13 @@ private fun StepperButton(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
+    val palette = LocalAppPalette.current
     Surface(
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        color = if (enabled) SumikkoCreamWarm else SumikkoCreamWarm.copy(alpha = 0.4f),
-        border = BorderStroke(1.5.dp, SumikkoBorder),
+        color = if (enabled) palette.cardSoftBg else palette.cardSoftBg.copy(alpha = 0.4f),
+        border = BorderStroke(1.5.dp, palette.border),
         modifier = Modifier.size(32.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -774,7 +779,7 @@ private fun StepperButton(
                 text = text,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (enabled) SumikkoBrown else SumikkoBrown.copy(alpha = 0.35f)
+                color = if (enabled) palette.textPrimary else palette.textPrimary.copy(alpha = 0.35f)
             )
         }
     }

@@ -46,6 +46,7 @@ import com.jjstudy.app.ui.components.CommonTopBar
 import com.jjstudy.app.ui.components.SumikkoBackground
 import com.jjstudy.app.ui.math.QuizSettingsSheet
 import com.jjstudy.app.ui.theme.AppTheme
+import com.jjstudy.app.ui.theme.LocalAppPalette
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
 import com.jjstudy.app.ui.theme.SumikkoBrownLight
@@ -77,6 +78,7 @@ fun HanjaSetupScreen(
     onPlayButtonSound: () -> Unit = {}
 ) {
     var showSettingsSheet by remember { mutableStateOf(false) }
+    val palette = LocalAppPalette.current
 
     SumikkoBackground {
         Column(
@@ -317,7 +319,7 @@ fun HanjaSetupScreen(
             // Bottom Start Button
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.White.copy(alpha = 0.94f),
+                color = palette.cardBg,
                 shadowElevation = 6.dp
             ) {
                 Box(
@@ -335,7 +337,7 @@ fun HanjaSetupScreen(
                             .height(58.dp),
                         shape = RoundedCornerShape(20.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = SumikkoMintDark,
+                            containerColor = palette.primaryButton,
                             contentColor = Color.White
                         )
                     ) {

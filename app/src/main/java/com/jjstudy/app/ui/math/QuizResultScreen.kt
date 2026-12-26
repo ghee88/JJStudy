@@ -31,6 +31,7 @@ import com.jjstudy.app.domain.math.CoinCalculator
 import com.jjstudy.app.domain.model.QuizResult
 import com.jjstudy.app.ui.components.CommonTopBar
 import com.jjstudy.app.ui.components.SumikkoBackground
+import com.jjstudy.app.ui.theme.LocalAppPalette
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
 import com.jjstudy.app.ui.theme.SumikkoBrownLight
@@ -214,7 +215,7 @@ fun QuizResultScreen(
                         .height(52.dp),
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = SumikkoMintDark,
+                        containerColor = LocalAppPalette.current.primaryButton,
                         contentColor = Color.White
                     )
                 ) {
@@ -277,19 +278,20 @@ fun QuizResultScreen(
 
 @Composable
 private fun ResultStatBox(label: String, value: String, sub: String) {
+    val palette = LocalAppPalette.current
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = SumikkoCreamWarm,
-        border = BorderStroke(1.dp, SumikkoBorder)
+        color = palette.cardSoftBg,
+        border = BorderStroke(1.2.dp, palette.border)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = label, fontSize = 12.sp, color = SumikkoBrownLight)
+            Text(text = label, fontSize = 12.sp, color = palette.textSecondary)
             Spacer(modifier = Modifier.height(2.dp))
-            Text(text = value, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = SumikkoBrown)
-            Text(text = sub, fontSize = 11.sp, color = SumikkoMintDark, fontWeight = FontWeight.Bold)
+            Text(text = value, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = palette.textPrimary)
+            Text(text = sub, fontSize = 11.sp, color = palette.primaryAccent, fontWeight = FontWeight.Bold)
         }
     }
 }

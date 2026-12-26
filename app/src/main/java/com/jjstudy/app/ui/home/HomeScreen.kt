@@ -45,15 +45,8 @@ import com.jjstudy.app.ui.components.CommonTopBar
 import com.jjstudy.app.ui.components.SumikkoBackground
 import com.jjstudy.app.ui.math.QuizSettingsSheet
 import com.jjstudy.app.ui.theme.AppTheme
+import com.jjstudy.app.ui.theme.LocalAppPalette
 import com.jjstudy.app.ui.theme.LocalAppTheme
-import com.jjstudy.app.ui.theme.SumikkoBorder
-import com.jjstudy.app.ui.theme.SumikkoBrown
-import com.jjstudy.app.ui.theme.SumikkoBrownLight
-import com.jjstudy.app.ui.theme.SumikkoCreamWarm
-import com.jjstudy.app.ui.theme.SumikkoPink
-import com.jjstudy.app.ui.theme.SumikkoPinkAccent
-import com.jjstudy.app.ui.theme.SumikkoSky
-import com.jjstudy.app.ui.theme.SumikkoSkyAccent
 
 @Composable
 fun HomeScreen(
@@ -74,6 +67,7 @@ fun HomeScreen(
 ) {
     var showExitDialog by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
+    val palette = LocalAppPalette.current
 
     SumikkoBackground {
         Column(
@@ -89,8 +83,9 @@ fun HomeScreen(
                 },
                 centerContent = {
                     Text(
-                        text = appTheme.appTitle,
+                        text = "${appTheme.emoji} ${appTheme.appTitle}",
                         style = MaterialTheme.typography.titleLarge,
+                        color = palette.textPrimary,
                         modifier = Modifier
                             .weight(1f)
                             .padding(start = 4.dp)
@@ -101,15 +96,15 @@ fun HomeScreen(
                             showSettingsSheet = true
                         },
                         shape = CircleShape,
-                        color = SumikkoSky,
-                        border = BorderStroke(1.5.dp, SumikkoSkyAccent),
+                        color = palette.secondaryContainer,
+                        border = BorderStroke(1.8.dp, palette.secondaryAccent),
                         modifier = Modifier.size(38.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Rounded.Settings,
                                 contentDescription = "설정",
-                                tint = SumikkoBrown,
+                                tint = palette.textPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -128,9 +123,9 @@ fun HomeScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
-                    color = Color.White.copy(alpha = 0.92f),
-                    border = BorderStroke(2.dp, SumikkoBorder),
-                    shadowElevation = 2.dp
+                    color = palette.cardBg,
+                    border = BorderStroke(2.dp, palette.border),
+                    shadowElevation = 3.dp
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp),
@@ -139,11 +134,17 @@ fun HomeScreen(
                         Text(
                             text = appTheme.welcomeMessage,
                             style = MaterialTheme.typography.headlineMedium,
+                            color = palette.textPrimary,
                             fontSize = 21.sp
                         )
                         Text(
-                            text = "문제를 풀고 코인을 모아 스미코 · 치이카와 친구들을 꾸며보세요!",
-                            style = MaterialTheme.typography.bodyMedium
+                            text = if (appTheme == AppTheme.CHIIKAWA) {
+                                "치이카와 · 하치와레 · 우사기와 함께 코인을 모아 꾸며보세요!"
+                            } else {
+                                "문제를 풀고 코인을 모아 스미코 · 치이카와 친구들을 꾸며보세요!"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.textSecondary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(
@@ -159,7 +160,7 @@ fun HomeScreen(
                 Text(
                     text = "과목 선택",
                     style = MaterialTheme.typography.titleMedium,
-                    color = SumikkoBrown,
+                    color = palette.textPrimary,
                     modifier = Modifier.padding(start = 4.dp, top = 4.dp)
                 )
 
@@ -175,18 +176,19 @@ fun HomeScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
-                    color = SumikkoCreamWarm.copy(alpha = 0.75f),
-                    border = BorderStroke(1.5.dp, SumikkoBorder.copy(alpha = 0.7f))
+                    color = palette.cardSoftBg.copy(alpha = 0.85f),
+                    border = BorderStroke(1.5.dp, palette.border.copy(alpha = 0.8f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "🌱", fontSize = 22.sp)
+                        Text(text = if (appTheme == AppTheme.CHIIKAWA) "🎀" else "🌱", fontSize = 22.sp)
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = "더 많은 과목이 곧 추가될 예정이에요!",
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.textSecondary
                         )
                     }
                 }
@@ -197,7 +199,7 @@ fun HomeScreen(
                 Text(
                     text = "나의 캐릭터 친구",
                     style = MaterialTheme.typography.titleMedium,
-                    color = SumikkoBrown,
+                    color = palette.textPrimary,
                     modifier = Modifier.padding(start = 4.dp)
                 )
 
@@ -205,8 +207,8 @@ fun HomeScreen(
                     onClick = onCharacterMenuClick,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
-                    color = SumikkoPink,
-                    border = BorderStroke(2.dp, SumikkoPinkAccent),
+                    color = palette.characterCardBg,
+                    border = BorderStroke(2.2.dp, palette.characterCardBorder),
                     shadowElevation = 3.dp
                 ) {
                     Row(
@@ -218,6 +220,7 @@ fun HomeScreen(
                         Surface(
                             shape = CircleShape,
                             color = Color.White,
+                            border = BorderStroke(1.5.dp, palette.characterCardBorder.copy(alpha = 0.5f)),
                             modifier = Modifier.size(54.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -229,6 +232,7 @@ fun HomeScreen(
                             Text(
                                 text = "캐릭터",
                                 style = MaterialTheme.typography.titleLarge,
+                                color = palette.textPrimary,
                                 fontSize = 21.sp
                             )
                             Spacer(modifier = Modifier.height(2.dp))
@@ -244,13 +248,13 @@ fun HomeScreen(
                             Text(
                                 text = subtitle,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = SumikkoBrown.copy(alpha = 0.8f)
+                                color = palette.textPrimary.copy(alpha = 0.82f)
                             )
                         }
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                             contentDescription = null,
-                            tint = SumikkoBrown,
+                            tint = palette.textPrimary,
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -269,12 +273,12 @@ fun HomeScreen(
                     showExitDialog = false
                     onExitApp()
                 }) {
-                    Text("나가기", color = SumikkoBrown, fontWeight = FontWeight.Bold)
+                    Text("나가기", color = palette.textPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showExitDialog = false }) {
-                    Text("계속 공부하기", color = SumikkoBrownLight)
+                    Text("계속 공부하기", color = palette.textSecondary)
                 }
             },
             containerColor = Color.White
@@ -306,12 +310,21 @@ private fun SubjectCard(
     subject: Subject,
     onClick: () -> Unit
 ) {
+    val palette = LocalAppPalette.current
+    val bgColor = when (subject) {
+        Subject.MATH -> palette.mathCardBg
+        Subject.HANJA -> palette.hanjaCardBg
+    }
+    val borderColor = when (subject) {
+        Subject.MATH -> palette.mathCardBorder
+        Subject.HANJA -> palette.hanjaCardBorder
+    }
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = subject.containerColor,
-        border = BorderStroke(2.dp, subject.accentColor),
+        color = bgColor,
+        border = BorderStroke(2.2.dp, borderColor),
         shadowElevation = 3.dp
     ) {
         Row(
@@ -323,6 +336,7 @@ private fun SubjectCard(
             Surface(
                 shape = CircleShape,
                 color = Color.White,
+                border = BorderStroke(1.5.dp, borderColor.copy(alpha = 0.5f)),
                 modifier = Modifier.size(56.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -334,19 +348,20 @@ private fun SubjectCard(
                 Text(
                     text = subject.title,
                     style = MaterialTheme.typography.titleLarge,
+                    color = palette.textPrimary,
                     fontSize = 22.sp
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subject.subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = SumikkoBrown.copy(alpha = 0.8f)
+                    color = palette.textPrimary.copy(alpha = 0.82f)
                 )
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
-                tint = SumikkoBrown,
+                tint = palette.textPrimary,
                 modifier = Modifier.size(28.dp)
             )
         }
@@ -355,18 +370,19 @@ private fun SubjectCard(
 
 @Composable
 private fun MiniStatPill(label: String, value: String) {
+    val palette = LocalAppPalette.current
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = SumikkoCreamWarm,
-        border = BorderStroke(1.dp, SumikkoBorder)
+        color = palette.cardSoftBg,
+        border = BorderStroke(1.2.dp, palette.border)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            Text(text = label, fontSize = 12.sp, color = SumikkoBrownLight)
-            Text(text = value, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SumikkoBrown)
+            Text(text = label, fontSize = 12.sp, color = palette.textSecondary)
+            Text(text = value, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.textPrimary)
         }
     }
 }

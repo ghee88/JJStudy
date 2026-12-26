@@ -48,6 +48,7 @@ import com.jjstudy.app.domain.model.QuizSettings
 import com.jjstudy.app.ui.components.CommonTopBar
 import com.jjstudy.app.ui.components.SumikkoBackground
 import com.jjstudy.app.ui.theme.AppTheme
+import com.jjstudy.app.ui.theme.LocalAppPalette
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
 import com.jjstudy.app.ui.theme.SumikkoBrownLight
@@ -82,6 +83,7 @@ fun MathSetupScreen(
     onPlayButtonSound: () -> Unit = {}
 ) {
     var showSettingsSheet by remember { mutableStateOf(false) }
+    val palette = LocalAppPalette.current
 
     SumikkoBackground {
         Column(
@@ -469,7 +471,7 @@ fun MathSetupScreen(
             // Bottom Prominent Start Button
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.White.copy(alpha = 0.94f),
+                color = palette.cardBg,
                 shadowElevation = 6.dp
             ) {
                 Box(
@@ -487,7 +489,7 @@ fun MathSetupScreen(
                             .height(58.dp),
                         shape = RoundedCornerShape(20.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = SumikkoMintDark,
+                            containerColor = palette.primaryButton,
                             contentColor = Color.White
                         )
                     ) {
@@ -536,12 +538,13 @@ private fun SetupOptionPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalAppPalette.current
     Surface(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
-        color = if (selected) selectedColor else SumikkoCreamWarm,
-        border = BorderStroke(1.5.dp, if (selected) selectedBorder else SumikkoBorder)
+        color = if (selected) selectedColor else palette.cardSoftBg,
+        border = BorderStroke(1.5.dp, if (selected) selectedBorder else palette.border)
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
@@ -551,7 +554,7 @@ private fun SetupOptionPill(
                 text = text,
                 fontSize = 12.sp,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                color = SumikkoBrown,
+                color = palette.textPrimary,
                 maxLines = 1
             )
         }

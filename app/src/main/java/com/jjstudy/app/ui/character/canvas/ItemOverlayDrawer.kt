@@ -203,31 +203,31 @@ object ItemOverlayDrawer {
             }
 
             "acc_royal_cape" -> {
-                // Flowing royal pink princess cape behind body
+                // Flowing royal pink princess cape behind body (몸체 하단 cy+0.46f 위로 자연스럽게 떨어지도록 높이 조정)
                 val capePath = Path().apply {
-                    moveTo(cx - unit * 0.28f, cy - unit * 0.02f)
-                    lineTo(cx + unit * 0.28f, cy - unit * 0.02f)
-                    cubicTo(cx + unit * 0.56f, cy + unit * 0.12f, cx + unit * 0.62f, cy + unit * 0.42f, cx + unit * 0.54f, cy + unit * 0.50f)
-                    quadraticTo(cx, cy + unit * 0.58f, cx - unit * 0.54f, cy + unit * 0.50f)
-                    cubicTo(cx - unit * 0.62f, cy + unit * 0.42f, cx - unit * 0.56f, cy + unit * 0.12f, cx - unit * 0.28f, cy - unit * 0.02f)
+                    moveTo(cx - unit * 0.26f, cy - unit * 0.04f)
+                    lineTo(cx + unit * 0.26f, cy - unit * 0.04f)
+                    cubicTo(cx + unit * 0.52f, cy + unit * 0.08f, cx + unit * 0.56f, cy + unit * 0.32f, cx + unit * 0.50f, cy + unit * 0.39f)
+                    quadraticTo(cx, cy + unit * 0.44f, cx - unit * 0.50f, cy + unit * 0.39f)
+                    cubicTo(cx - unit * 0.56f, cy + unit * 0.32f, cx - unit * 0.52f, cy + unit * 0.08f, cx - unit * 0.26f, cy - unit * 0.04f)
                     close()
                 }
                 val capeBrush = Brush.verticalGradient(
                     colors = listOf(Color(0xFFFF70A6), Color(0xFFE91E63)),
-                    startY = cy - unit * 0.02f,
-                    endY = cy + unit * 0.56f
+                    startY = cy - unit * 0.04f,
+                    endY = cy + unit * 0.44f
                 )
                 scope.drawPath(capePath, brush = capeBrush)
                 scope.drawPath(capePath, SumikkoBrown, style = outline)
                 // Gold trim along cape bottom
                 scope.drawArc(
                     color = Color(0xFFFFE082),
-                    startAngle = 20f,
-                    sweepAngle = 140f,
+                    startAngle = 18f,
+                    sweepAngle = 144f,
                     useCenter = false,
-                    topLeft = Offset(cx - unit * 0.52f, cy + unit * 0.26f),
-                    size = Size(unit * 1.04f, unit * 0.24f),
-                    style = Stroke(width = unit * 0.025f, cap = StrokeCap.Round)
+                    topLeft = Offset(cx - unit * 0.48f, cy + unit * 0.20f),
+                    size = Size(unit * 0.96f, unit * 0.20f),
+                    style = Stroke(width = unit * 0.024f, cap = StrokeCap.Round)
                 )
             }
         }
@@ -973,7 +973,7 @@ object ItemOverlayDrawer {
             return
         }
         val outline = Stroke(width = unit * 0.026f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        val hatY = cy - unit * 0.44f
+        val hatY = cy - unit * 0.39f
 
         when (item.id) {
             "hat_ballcap" -> {
@@ -1049,11 +1049,20 @@ object ItemOverlayDrawer {
             }
 
             "hat_bunny_ears" -> {
-                // Tall cute bunny ears headband
+                // Curved headband hugging the head + tall cute bunny ears attached cleanly
+                scope.drawArc(
+                    color = item.secondaryColor,
+                    startAngle = 195f,
+                    sweepAngle = 150f,
+                    useCenter = false,
+                    topLeft = Offset(cx - unit * 0.33f, cy - unit * 0.40f),
+                    size = Size(unit * 0.66f, unit * 0.34f),
+                    style = Stroke(width = unit * 0.042f, cap = StrokeCap.Round)
+                )
                 listOf(-unit * 0.14f, unit * 0.14f).forEach { dx ->
-                    scope.drawOval(Color.White, Offset(cx + dx - unit * 0.075f, hatY - unit * 0.32f), Size(unit * 0.15f, unit * 0.38f))
-                    scope.drawOval(SumikkoBrown, Offset(cx + dx - unit * 0.075f, hatY - unit * 0.32f), Size(unit * 0.15f, unit * 0.38f), style = outline)
-                    scope.drawOval(item.secondaryColor, Offset(cx + dx - unit * 0.04f, hatY - unit * 0.25f), Size(unit * 0.08f, unit * 0.24f))
+                    scope.drawOval(Color.White, Offset(cx + dx - unit * 0.075f, hatY - unit * 0.30f), Size(unit * 0.15f, unit * 0.35f))
+                    scope.drawOval(SumikkoBrown, Offset(cx + dx - unit * 0.075f, hatY - unit * 0.30f), Size(unit * 0.15f, unit * 0.35f), style = outline)
+                    scope.drawOval(item.secondaryColor, Offset(cx + dx - unit * 0.04f, hatY - unit * 0.24f), Size(unit * 0.08f, unit * 0.22f))
                 }
             }
 
@@ -1144,14 +1153,14 @@ object ItemOverlayDrawer {
             }
 
             "acc_pink_headphone" -> {
-                // Cushioned headband
+                // Cushioned headband hugging top of head cleanly
                 scope.drawArc(
                     color = item.primaryColor,
                     startAngle = 192f,
                     sweepAngle = 156f,
                     useCenter = false,
-                    topLeft = Offset(cx - unit * 0.43f, cy - unit * 0.49f),
-                    size = Size(unit * 0.86f, unit * 0.64f),
+                    topLeft = Offset(cx - unit * 0.42f, cy - unit * 0.44f),
+                    size = Size(unit * 0.84f, unit * 0.58f),
                     style = Stroke(width = unit * 0.062f, cap = StrokeCap.Round)
                 )
                 scope.drawArc(
@@ -1159,8 +1168,8 @@ object ItemOverlayDrawer {
                     startAngle = 215f,
                     sweepAngle = 110f,
                     useCenter = false,
-                    topLeft = Offset(cx - unit * 0.41f, cy - unit * 0.47f),
-                    size = Size(unit * 0.82f, unit * 0.60f),
+                    topLeft = Offset(cx - unit * 0.40f, cy - unit * 0.42f),
+                    size = Size(unit * 0.80f, unit * 0.54f),
                     style = Stroke(width = unit * 0.018f, cap = StrokeCap.Round)
                 )
                 listOf(-unit * 0.42f, unit * 0.42f).forEach { dx ->
@@ -1297,7 +1306,7 @@ object ItemOverlayDrawer {
 
         when (item.category) {
             com.jjstudy.app.domain.model.ItemCategory.HAT -> {
-                drawHat(scope, item.id, cx, cy + u * 0.44f, u * 0.95f)
+                drawHat(scope, item.id, cx, cy + u * 0.39f, u * 0.95f)
             }
 
             com.jjstudy.app.domain.model.ItemCategory.FACE -> {

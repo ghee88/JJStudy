@@ -39,6 +39,7 @@ import com.jjstudy.app.domain.model.MathTopic
 import com.jjstudy.app.ui.components.CommonTopBar
 import com.jjstudy.app.ui.components.SumikkoBackground
 import com.jjstudy.app.ui.math.formatElapsedTime
+import com.jjstudy.app.ui.theme.LocalAppPalette
 import com.jjstudy.app.ui.theme.SumikkoBorder
 import com.jjstudy.app.ui.theme.SumikkoBrown
 import com.jjstudy.app.ui.theme.SumikkoBrownLight
@@ -71,6 +72,7 @@ fun HistoryScreen(
 ) {
     var mode by remember { mutableStateOf(HistoryMode.RECENT_10) }
     var selectedTopic by remember { mutableStateOf<MathTopic?>(initialTopicFilter) }
+    val palette = LocalAppPalette.current
 
     val recordsFlow = remember(mode, selectedTopic) {
         when (mode) {
@@ -111,10 +113,10 @@ fun HistoryScreen(
                         },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(16.dp),
-                        color = if (selected) SumikkoMint else Color.White,
+                        color = if (selected) palette.primaryContainer else Color.White,
                         border = BorderStroke(
                             1.5.dp,
-                            if (selected) SumikkoMintDark else SumikkoBorder
+                            if (selected) palette.primaryAccent else palette.border
                         )
                     ) {
                         Box(

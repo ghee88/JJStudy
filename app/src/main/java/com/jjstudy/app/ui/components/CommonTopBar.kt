@@ -30,18 +30,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jjstudy.app.ui.theme.SumikkoBorder
-import com.jjstudy.app.ui.theme.SumikkoBrown
+import com.jjstudy.app.ui.theme.LocalAppPalette
 import com.jjstudy.app.ui.theme.SumikkoCoinGold
-import com.jjstudy.app.ui.theme.SumikkoCoinGoldDark
-import com.jjstudy.app.ui.theme.SumikkoCream
-import com.jjstudy.app.ui.theme.SumikkoYellow
 
 /**
  * 모든 화면 최상단에 공통 표시되는 상단 바.
- * - 좌상단: 뒤로 가기 버튼 고정
- * - 중앙: 타이틀 또는 커스텀 슬롯 (종목 버튼/타이틀/설정 버튼 등)
- * - 우상단: 보유 코인 수 상시 표시
+ * - 선택된 앱 테마(스미코구라시 ↔ 치이카와)에 맞춰 배경·테두리·텍스트 컬러가 즉시 전환됨.
  */
 @Composable
 fun CommonTopBar(
@@ -51,10 +45,11 @@ fun CommonTopBar(
     title: String? = null,
     centerContent: (@Composable RowScope.() -> Unit)? = null
 ) {
+    val palette = LocalAppPalette.current
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = SumikkoCream.copy(alpha = 0.92f),
-        shadowElevation = 2.dp
+        color = palette.topBarBg,
+        shadowElevation = 3.dp
     ) {
         Row(
             modifier = Modifier
@@ -70,7 +65,7 @@ fun CommonTopBar(
                 onClick = onBackClick,
                 shape = CircleShape,
                 color = Color.White,
-                border = BorderStroke(1.5.dp, SumikkoBorder),
+                border = BorderStroke(1.8.dp, palette.topBarBorder),
                 shadowElevation = 1.dp,
                 modifier = Modifier.size(40.dp)
             ) {
@@ -78,7 +73,7 @@ fun CommonTopBar(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "뒤로 가기",
-                        tint = SumikkoBrown,
+                        tint = palette.textPrimary,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -96,6 +91,7 @@ fun CommonTopBar(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleLarge,
+                        color = palette.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(start = 4.dp)
@@ -114,11 +110,12 @@ fun CoinBadge(
     coins: Int,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalAppPalette.current
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        color = SumikkoYellow,
-        border = BorderStroke(1.5.dp, SumikkoCoinGoldDark.copy(alpha = 0.55f)),
+        color = palette.coinBg,
+        border = BorderStroke(1.8.dp, palette.coinBorder),
         shadowElevation = 1.dp
     ) {
         Row(
@@ -136,7 +133,7 @@ fun CoinBadge(
                     text = "C",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = SumikkoBrown
+                    color = palette.textPrimary
                 )
             }
             Spacer(modifier = Modifier.width(5.dp))
@@ -144,7 +141,7 @@ fun CoinBadge(
                 text = coins.toString(),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = SumikkoBrown
+                color = palette.textPrimary
             )
         }
     }

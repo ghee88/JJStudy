@@ -29,94 +29,207 @@ object SignatureItemDrawer {
 
     private fun variantOf(itemId: String): Int = itemId.substringAfterLast("_").toIntOrNull() ?: 1
 
+    /**
+     * 이마에 딱 밀착되는 머리띠(하치마키) 공통 드로어 (제초 5급 합격 머리띠, 라멘 부타 머리띠 등).
+     * 캐릭터 정수리(cy - 0.40u)와 눈(cy - 0.14u) 사이 이마 라인(cy - 0.27u)에 곡선으로 자연스럽게 감깁니다.
+     */
+    private fun drawForeheadBand(
+        scope: DrawScope,
+        cx: Float,
+        cy: Float,
+        unit: Float,
+        bandColor: Color,
+        emblemColor: Color,
+        outline: Stroke
+    ) {
+        val bandTop = cy - unit * 0.31f
+        val bandBot = cy - unit * 0.23f
+        val bandPath = Path().apply {
+            moveTo(cx - unit * 0.33f, bandTop + unit * 0.03f)
+            quadraticTo(cx, bandTop - unit * 0.02f, cx + unit * 0.33f, bandTop + unit * 0.03f)
+            lineTo(cx + unit * 0.35f, bandBot + unit * 0.02f)
+            quadraticTo(cx, bandBot - unit * 0.03f, cx - unit * 0.35f, bandBot + unit * 0.02f)
+            close()
+        }
+        scope.drawPath(bandPath, bandColor)
+        scope.drawPath(bandPath, SumikkoBrown, style = Stroke(unit * 0.022f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // 오른쪽 뒤로 살짝 나부끼는 매듭 꼬리
+        val tail1 = Path().apply {
+            moveTo(cx + unit * 0.33f, bandTop + unit * 0.04f)
+            lineTo(cx + unit * 0.45f, bandTop - unit * 0.01f)
+            lineTo(cx + unit * 0.43f, bandBot)
+            close()
+        }
+        val tail2 = Path().apply {
+            moveTo(cx + unit * 0.33f, bandBot)
+            lineTo(cx + unit * 0.44f, bandBot + unit * 0.07f)
+            lineTo(cx + unit * 0.38f, bandBot + unit * 0.09f)
+            close()
+        }
+        scope.drawPath(tail1, bandColor)
+        scope.drawPath(tail1, SumikkoBrown, style = Stroke(unit * 0.018f))
+        scope.drawPath(tail2, bandColor)
+        scope.drawPath(tail2, SumikkoBrown, style = Stroke(unit * 0.018f))
+        // 중앙 엠블럼 / 합격 메달 포인트
+        scope.drawCircle(emblemColor, unit * 0.042f, Offset(cx, (bandTop + bandBot) * 0.5f - unit * 0.01f))
+        scope.drawCircle(SumikkoBrown, unit * 0.042f, Offset(cx, (bandTop + bandBot) * 0.5f - unit * 0.01f), style = Stroke(unit * 0.016f))
+    }
+
+    /**
+     * 머리 윗부분을 포근하게 감싸는 파자마 후드 공통 드로어 (치이카와/하치와레/우사기 파자마 파티즈 후드).
+     * 정수리(cy - 0.40u) 위에 붕 뜨지 않고 이마 라인(cy - 0.24u)까지 쏙 눌러쓴 형태로 밀착됩니다.
+     */
+    private fun drawPajamaHood(
+        scope: DrawScope,
+        cx: Float,
+        cy: Float,
+        unit: Float,
+        hoodColor: Color,
+        trimColor: Color,
+        outline: Stroke
+    ) {
+        val hoodPath = Path().apply {
+            moveTo(cx - unit * 0.35f, cy - unit * 0.22f)
+            cubicTo(
+                cx - unit * 0.37f, cy - unit * 0.43f,
+                cx - unit * 0.18f, cy - unit * 0.47f,
+                cx, cy - unit * 0.47f
+            )
+            cubicTo(
+                cx + unit * 0.18f, cy - unit * 0.47f,
+                cx + unit * 0.37f, cy - unit * 0.43f,
+                cx + unit * 0.35f, cy - unit * 0.22f
+            )
+            quadraticTo(cx, cy - unit * 0.29f, cx - unit * 0.35f, cy - unit * 0.22f)
+            close()
+        }
+        scope.drawPath(hoodPath, hoodColor)
+        scope.drawPath(hoodPath, SumikkoBrown, style = outline)
+        // 이마 앞쪽 부드러운 후드 테두리 리브 라인
+        val trim = Path().apply {
+            moveTo(cx - unit * 0.34f, cy - unit * 0.23f)
+            quadraticTo(cx, cy - unit * 0.30f, cx + unit * 0.34f, cy - unit * 0.23f)
+        }
+        scope.drawPath(trim, trimColor, style = Stroke(unit * 0.032f, cap = StrokeCap.Round))
+        // 꼭대기 몽실몽실 폼폼
+        scope.drawCircle(trimColor, unit * 0.068f, Offset(cx, cy - unit * 0.49f))
+        scope.drawCircle(SumikkoBrown, unit * 0.068f, Offset(cx, cy - unit * 0.49f), style = Stroke(unit * 0.022f))
+    }
+
+    /**
+     * 머리 곡선을 따라 감기는 아치형 헤어밴드(머리띠) 베이스.
+     */
+    private fun drawHeadbandArch(scope: DrawScope, cx: Float, cy: Float, unit: Float, color: Color) {
+        scope.drawArc(
+            color = color,
+            startAngle = 195f,
+            sweepAngle = 150f,
+            useCenter = false,
+            topLeft = Offset(cx - unit * 0.34f, cy - unit * 0.41f),
+            size = Size(unit * 0.68f, unit * 0.34f),
+            style = Stroke(width = unit * 0.042f, cap = StrokeCap.Round)
+        )
+    }
+
     fun drawHat(scope: DrawScope, itemId: String, cx: Float, cy: Float, unit: Float) {
         val item = ShopCatalog.itemById(itemId) ?: return
-        val hatY = cy - unit * 0.44f
+        val hatY = cy - unit * 0.39f
         val outline = stroke(unit)
         val v = variantOf(item.id)
         val owner = item.signatureCharacterId
 
         when {
-            // Variant 1: 캐릭터 고유 미니 헤드 소품 (온천타월 / 오이핀 / 양배추잎 / 생선핀 / 물방울핀)
+            // Variant 1: 캐릭터 고유 미니 헤드 소품 / 이마 머리띠 / 파자마 후드
             v == 1 -> when (owner) {
                 SumikkoCharacterId.SHIROKUMA -> {
-                    scope.drawRoundRect(item.primaryColor, Offset(cx - unit * 0.28f, hatY - unit * 0.08f), Size(unit * 0.56f, unit * 0.16f), CornerRadius(unit * 0.06f, unit * 0.06f))
-                    scope.drawRoundRect(SumikkoBrown, Offset(cx - unit * 0.28f, hatY - unit * 0.08f), Size(unit * 0.56f, unit * 0.16f), CornerRadius(unit * 0.06f, unit * 0.06f), style = outline)
-                    listOf(-0.16f, 0f, 0.16f).forEach { dx -> scope.drawCircle(item.secondaryColor, unit * 0.028f, Offset(cx + unit * dx, hatY)) }
+                    scope.drawRoundRect(item.primaryColor, Offset(cx - unit * 0.26f, hatY - unit * 0.08f), Size(unit * 0.52f, unit * 0.14f), CornerRadius(unit * 0.06f, unit * 0.06f))
+                    scope.drawRoundRect(SumikkoBrown, Offset(cx - unit * 0.26f, hatY - unit * 0.08f), Size(unit * 0.52f, unit * 0.14f), CornerRadius(unit * 0.06f, unit * 0.06f), style = outline)
+                    listOf(-0.15f, 0f, 0.15f).forEach { dx -> scope.drawCircle(item.secondaryColor, unit * 0.026f, Offset(cx + unit * dx, hatY - unit * 0.01f)) }
                 }
                 SumikkoCharacterId.PENGUIN -> {
                     // 오이 슬라이스 핀
-                    scope.drawCircle(item.primaryColor, unit * 0.14f, Offset(cx + unit * 0.20f, hatY + unit * 0.02f))
-                    scope.drawCircle(item.secondaryColor, unit * 0.095f, Offset(cx + unit * 0.20f, hatY + unit * 0.02f))
-                    scope.drawCircle(SumikkoBrown, unit * 0.14f, Offset(cx + unit * 0.20f, hatY + unit * 0.02f), style = Stroke(unit * 0.022f))
+                    scope.drawCircle(item.primaryColor, unit * 0.13f, Offset(cx + unit * 0.22f, cy - unit * 0.33f))
+                    scope.drawCircle(item.secondaryColor, unit * 0.088f, Offset(cx + unit * 0.22f, cy - unit * 0.33f))
+                    scope.drawCircle(SumikkoBrown, unit * 0.13f, Offset(cx + unit * 0.22f, cy - unit * 0.33f), style = Stroke(unit * 0.022f))
                 }
                 SumikkoCharacterId.TONKATSU -> {
                     // 양배추 잎 모자
                     for (i in -2..2) {
-                        scope.drawCircle(item.primaryColor, unit * 0.11f, Offset(cx + i * unit * 0.10f, hatY - unit * 0.02f))
-                        scope.drawCircle(SumikkoBrown, unit * 0.11f, Offset(cx + i * unit * 0.10f, hatY - unit * 0.02f), style = Stroke(unit * 0.018f))
+                        scope.drawCircle(item.primaryColor, unit * 0.105f, Offset(cx + i * unit * 0.095f, hatY - unit * 0.02f))
+                        scope.drawCircle(SumikkoBrown, unit * 0.105f, Offset(cx + i * unit * 0.095f, hatY - unit * 0.02f), style = Stroke(unit * 0.018f))
                     }
                 }
                 SumikkoCharacterId.NEKO -> {
-                    // 파랑 생선 머리핀
-                    val fx = cx + unit * 0.20f; val fy = hatY + unit * 0.04f
-                    scope.drawOval(item.primaryColor, Offset(fx - unit * 0.12f, fy - unit * 0.06f), Size(unit * 0.22f, unit * 0.12f))
-                    scope.drawOval(SumikkoBrown, Offset(fx - unit * 0.12f, fy - unit * 0.06f), Size(unit * 0.22f, unit * 0.12f), style = Stroke(unit * 0.02f))
-                    scope.drawCircle(SumikkoBrown, unit * 0.016f, Offset(fx - unit * 0.06f, fy))
+                    // 파랑 생선 머리핀 (오른쪽 관자놀이 밀착)
+                    val fx = cx + unit * 0.22f; val fy = cy - unit * 0.32f
+                    scope.drawOval(item.primaryColor, Offset(fx - unit * 0.11f, fy - unit * 0.055f), Size(unit * 0.22f, unit * 0.11f))
+                    scope.drawOval(SumikkoBrown, Offset(fx - unit * 0.11f, fy - unit * 0.055f), Size(unit * 0.22f, unit * 0.11f), style = Stroke(unit * 0.02f))
+                    scope.drawCircle(SumikkoBrown, unit * 0.016f, Offset(fx - unit * 0.05f, fy))
                 }
-                SumikkoCharacterId.CHIIKAWA, SumikkoCharacterId.HACHIWARE, SumikkoCharacterId.USAGI -> {
-                    // 치이카와 파자마 파티즈 후드 / 합격 머리띠
-                    scope.drawArc(item.primaryColor, 180f, 180f, true, Offset(cx - unit * 0.32f, hatY - unit * 0.14f), Size(unit * 0.64f, unit * 0.38f))
-                    scope.drawArc(SumikkoBrown, 180f, 180f, false, Offset(cx - unit * 0.32f, hatY - unit * 0.14f), Size(unit * 0.64f, unit * 0.38f), style = outline)
-                    scope.drawCircle(item.secondaryColor, unit * 0.06f, Offset(cx, hatY - unit * 0.12f))
+                SumikkoCharacterId.CHIIKAWA -> {
+                    // 제초 5급 합격 머리띠 (이마에 밀착되는 하치마키!)
+                    drawForeheadBand(scope, cx, cy, unit, item.primaryColor, item.secondaryColor, outline)
+                }
+                SumikkoCharacterId.HACHIWARE, SumikkoCharacterId.USAGI -> {
+                    // 하늘 파자마 후드 / 파자마 파티즈 옐로우후드 (머리에 쏙 눌러쓴 후드!)
+                    drawPajamaHood(scope, cx, cy, unit, item.primaryColor, item.secondaryColor, outline)
                 }
                 SumikkoCharacterId.MOMONGA -> {
-                    // 귀여워해 줘 하트 머리핀
-                    scope.drawCircle(item.primaryColor, unit * 0.09f, Offset(cx + unit * 0.16f, hatY + unit * 0.02f))
-                    scope.drawCircle(item.primaryColor, unit * 0.09f, Offset(cx + unit * 0.26f, hatY + unit * 0.02f))
+                    // 귀여워해 줘 하트 머리핀 (오른쪽 머리에 밀착)
+                    val hx = cx + unit * 0.22f; val hy = cy - unit * 0.32f
+                    val heart = Path().apply {
+                        val r = unit * 0.095f
+                        moveTo(hx, hy + r * 0.75f)
+                        cubicTo(hx - r * 1.15f, hy + r * 0.1f, hx - r * 0.9f, hy - r * 0.95f, hx, hy - r * 0.3f)
+                        cubicTo(hx + r * 0.9f, hy - r * 0.95f, hx + r * 1.15f, hy + r * 0.1f, hx, hy + r * 0.75f)
+                        close()
+                    }
+                    scope.drawPath(heart, item.primaryColor)
+                    scope.drawPath(heart, SumikkoBrown, style = Stroke(unit * 0.02f))
                 }
                 SumikkoCharacterId.RAKKO -> {
-                    // 라멘 부타 머리띠 (빨간 포인트)
-                    scope.drawRoundRect(item.primaryColor, Offset(cx - unit * 0.34f, hatY - unit * 0.02f), Size(unit * 0.68f, unit * 0.10f), CornerRadius(unit * 0.04f, unit * 0.04f))
-                    scope.drawCircle(item.secondaryColor, unit * 0.045f, Offset(cx, hatY + unit * 0.03f))
+                    // 라멘 부타 머리띠 (이마에 밀착되는 하치마키 + 빨간 포인트!)
+                    drawForeheadBand(scope, cx, cy, unit, item.primaryColor, item.secondaryColor, outline)
                 }
                 else -> {
-                    // 물방울 핀
+                    // 물방울 핀 (오른쪽 머리에 밀착)
+                    val px = cx + unit * 0.22f; val py = cy - unit * 0.33f
                     val drop = Path().apply {
-                        moveTo(cx + unit * 0.20f, hatY - unit * 0.16f)
-                        cubicTo(cx + unit * 0.34f, hatY + unit * 0.02f, cx + unit * 0.30f, hatY + unit * 0.12f, cx + unit * 0.20f, hatY + unit * 0.12f)
-                        cubicTo(cx + unit * 0.10f, hatY + unit * 0.12f, cx + unit * 0.06f, hatY + unit * 0.02f, cx + unit * 0.20f, hatY - unit * 0.16f)
+                        moveTo(px, py - unit * 0.14f)
+                        cubicTo(px + unit * 0.12f, py + unit * 0.01f, px + unit * 0.09f, py + unit * 0.10f, px, py + unit * 0.10f)
+                        cubicTo(px - unit * 0.09f, py + unit * 0.10f, px - unit * 0.12f, py + unit * 0.01f, px, py - unit * 0.14f)
                         close()
                     }
                     scope.drawPath(drop, item.primaryColor)
                     scope.drawPath(drop, SumikkoBrown, style = Stroke(unit * 0.022f))
-                    scope.drawCircle(Color.White, unit * 0.025f, Offset(cx + unit * 0.17f, hatY + unit * 0.02f))
+                    scope.drawCircle(Color.White, unit * 0.024f, Offset(px - unit * 0.025f, py + unit * 0.01f))
                 }
             }
 
-            // Variant 2: U등급 특색 모자 (찻잔 / 물음표 머리띠 / 새우꼬리 핀 / 털실뭉치 / 공룡 볏)
+            // Variant 2: U등급 특색 모자 / 머리띠 / 후드
             v == 2 -> when (owner) {
                 SumikkoCharacterId.SHIROKUMA -> {
                     // 찻잔 모자
-                    scope.drawRoundRect(item.primaryColor, Offset(cx - unit * 0.20f, hatY - unit * 0.16f), Size(unit * 0.40f, unit * 0.24f), CornerRadius(unit * 0.08f, unit * 0.08f))
-                    scope.drawArc(SumikkoBrown, -90f, 180f, false, Offset(cx + unit * 0.16f, hatY - unit * 0.12f), Size(unit * 0.14f, unit * 0.14f), style = outline)
-                    scope.drawRoundRect(SumikkoBrown, Offset(cx - unit * 0.20f, hatY - unit * 0.16f), Size(unit * 0.40f, unit * 0.24f), CornerRadius(unit * 0.08f, unit * 0.08f), style = outline)
+                    scope.drawRoundRect(item.primaryColor, Offset(cx - unit * 0.19f, hatY - unit * 0.16f), Size(unit * 0.38f, unit * 0.22f), CornerRadius(unit * 0.08f, unit * 0.08f))
+                    scope.drawArc(SumikkoBrown, -90f, 180f, false, Offset(cx + unit * 0.15f, hatY - unit * 0.12f), Size(unit * 0.13f, unit * 0.13f), style = outline)
+                    scope.drawRoundRect(SumikkoBrown, Offset(cx - unit * 0.19f, hatY - unit * 0.16f), Size(unit * 0.38f, unit * 0.22f), CornerRadius(unit * 0.08f, unit * 0.08f), style = outline)
                 }
                 SumikkoCharacterId.PENGUIN -> {
                     // 물음표(?) 머리띠
-                    scope.drawArc(item.secondaryColor, 190f, 160f, false, Offset(cx - unit * 0.30f, hatY - unit * 0.06f), Size(unit * 0.60f, unit * 0.32f), style = Stroke(unit * 0.04f))
-                    scope.drawCircle(item.primaryColor, unit * 0.11f, Offset(cx, hatY - unit * 0.20f))
-                    scope.drawCircle(SumikkoBrown, unit * 0.11f, Offset(cx, hatY - unit * 0.20f), style = Stroke(unit * 0.022f))
-                    scope.drawCircle(Color.White, unit * 0.035f, Offset(cx, hatY - unit * 0.20f))
+                    drawHeadbandArch(scope, cx, cy, unit, item.secondaryColor)
+                    scope.drawCircle(item.primaryColor, unit * 0.10f, Offset(cx, cy - unit * 0.49f))
+                    scope.drawCircle(SumikkoBrown, unit * 0.10f, Offset(cx, cy - unit * 0.49f), style = Stroke(unit * 0.022f))
+                    scope.drawCircle(Color.White, unit * 0.032f, Offset(cx, cy - unit * 0.49f))
                 }
                 SumikkoCharacterId.TONKATSU -> {
-                    // 새우튀김 꼬리 핀
+                    // 새우튀김 꼬리 핀 (오른쪽 머리에 밀착)
+                    val tx = cx + unit * 0.20f; val ty = cy - unit * 0.33f
                     val fin = Path().apply {
-                        moveTo(cx + unit * 0.14f, hatY + unit * 0.06f)
-                        lineTo(cx + unit * 0.06f, hatY - unit * 0.16f)
-                        lineTo(cx + unit * 0.22f, hatY - unit * 0.06f)
-                        lineTo(cx + unit * 0.32f, hatY - unit * 0.16f)
-                        lineTo(cx + unit * 0.26f, hatY + unit * 0.06f)
+                        moveTo(tx - unit * 0.06f, ty + unit * 0.04f)
+                        lineTo(tx - unit * 0.12f, ty - unit * 0.14f)
+                        lineTo(tx + unit * 0.02f, ty - unit * 0.05f)
+                        lineTo(tx + unit * 0.12f, ty - unit * 0.14f)
+                        lineTo(tx + unit * 0.06f, ty + unit * 0.04f)
                         close()
                     }
                     scope.drawPath(fin, item.secondaryColor)
@@ -124,17 +237,67 @@ object SignatureItemDrawer {
                 }
                 SumikkoCharacterId.NEKO -> {
                     // 털실 뭉치 모자
-                    scope.drawCircle(item.primaryColor, unit * 0.18f, Offset(cx, hatY - unit * 0.06f))
-                    scope.drawCircle(SumikkoBrown, unit * 0.18f, Offset(cx, hatY - unit * 0.06f), style = outline)
-                    scope.drawLine(item.secondaryColor, Offset(cx - unit * 0.12f, hatY - unit * 0.14f), Offset(cx + unit * 0.12f, hatY + unit * 0.02f), unit * 0.024f)
+                    scope.drawCircle(item.primaryColor, unit * 0.17f, Offset(cx, hatY - unit * 0.06f))
+                    scope.drawCircle(SumikkoBrown, unit * 0.17f, Offset(cx, hatY - unit * 0.06f), style = outline)
+                    scope.drawLine(item.secondaryColor, Offset(cx - unit * 0.11f, hatY - unit * 0.13f), Offset(cx + unit * 0.11f, hatY + unit * 0.01f), unit * 0.024f)
+                }
+                SumikkoCharacterId.CHIIKAWA -> {
+                    // 파자마 파티즈 핑크후드 (머리에 쏙 눌러쓴 후드!)
+                    drawPajamaHood(scope, cx, cy, unit, item.primaryColor, item.secondaryColor, outline)
+                }
+                SumikkoCharacterId.HACHIWARE -> {
+                    // 리본 기타리스트 베레모
+                    scope.drawOval(item.primaryColor, Offset(cx - unit * 0.33f, hatY - unit * 0.11f), Size(unit * 0.66f, unit * 0.21f))
+                    scope.drawOval(SumikkoBrown, Offset(cx - unit * 0.33f, hatY - unit * 0.11f), Size(unit * 0.66f, unit * 0.21f), style = outline)
+                    scope.drawCircle(item.secondaryColor, unit * 0.055f, Offset(cx + unit * 0.16f, hatY - unit * 0.02f))
+                    scope.drawCircle(SumikkoBrown, unit * 0.055f, Offset(cx + unit * 0.16f, hatY - unit * 0.02f), style = Stroke(unit * 0.018f))
+                }
+                SumikkoCharacterId.USAGI -> {
+                    // 야하~ 번개 머리띠 (아치 머리띠 + 좌우 노란 번개 포인트!)
+                    drawHeadbandArch(scope, cx, cy, unit, item.secondaryColor)
+                    listOf(-unit * 0.18f, unit * 0.18f).forEach { dx ->
+                        val bolt = Path().apply {
+                            moveTo(cx + dx, cy - unit * 0.39f)
+                            lineTo(cx + dx - unit * 0.05f, cy - unit * 0.49f)
+                            lineTo(cx + dx + unit * 0.02f, cy - unit * 0.49f)
+                            lineTo(cx + dx - unit * 0.02f, cy - unit * 0.57f)
+                            lineTo(cx + dx + unit * 0.07f, cy - unit * 0.46f)
+                            lineTo(cx + dx, cy - unit * 0.46f)
+                            close()
+                        }
+                        scope.drawPath(bolt, item.primaryColor)
+                        scope.drawPath(bolt, SumikkoBrown, style = Stroke(unit * 0.018f))
+                    }
+                }
+                SumikkoCharacterId.MOMONGA -> {
+                    // 꼬마 악마 뿔 머리띠 (아치 머리띠 + 보라색 작은 악마 뿔!)
+                    drawHeadbandArch(scope, cx, cy, unit, item.primaryColor)
+                    listOf(-1f, 1f).forEach { dir ->
+                        val horn = Path().apply {
+                            moveTo(cx + dir * unit * 0.12f, cy - unit * 0.39f)
+                            quadraticTo(cx + dir * unit * 0.24f, cy - unit * 0.49f, cx + dir * unit * 0.17f, cy - unit * 0.56f)
+                            quadraticTo(cx + dir * unit * 0.11f, cy - unit * 0.47f, cx + dir * unit * 0.21f, cy - unit * 0.37f)
+                            close()
+                        }
+                        scope.drawPath(horn, item.primaryColor)
+                        scope.drawPath(horn, SumikkoBrown, style = Stroke(unit * 0.02f))
+                    }
+                }
+                SumikkoCharacterId.RAKKO -> {
+                    // 딸기 파르페 모자 (크림 컵 + 빨간 딸기!)
+                    scope.drawRoundRect(item.secondaryColor, Offset(cx - unit * 0.19f, hatY - unit * 0.12f), Size(unit * 0.38f, unit * 0.18f), CornerRadius(unit * 0.07f, unit * 0.07f))
+                    scope.drawRoundRect(SumikkoBrown, Offset(cx - unit * 0.19f, hatY - unit * 0.12f), Size(unit * 0.38f, unit * 0.18f), CornerRadius(unit * 0.07f, unit * 0.07f), style = outline)
+                    scope.drawCircle(Color.White, unit * 0.12f, Offset(cx, hatY - unit * 0.14f))
+                    scope.drawCircle(Color(0xFFFF5252), unit * 0.075f, Offset(cx, hatY - unit * 0.22f))
+                    scope.drawCircle(SumikkoBrown, unit * 0.075f, Offset(cx, hatY - unit * 0.22f), style = Stroke(unit * 0.018f))
                 }
                 else -> {
                     // 아기 공룡 볏 모자
                     listOf(-0.18f, 0f, 0.18f).forEach { dx ->
                         val spike = Path().apply {
-                            moveTo(cx + unit * dx - unit * 0.08f, hatY + unit * 0.05f)
-                            lineTo(cx + unit * dx, hatY - unit * 0.18f)
-                            lineTo(cx + unit * dx + unit * 0.08f, hatY + unit * 0.05f)
+                            moveTo(cx + unit * dx - unit * 0.08f, hatY + unit * 0.03f)
+                            lineTo(cx + unit * dx, hatY - unit * 0.17f)
+                            lineTo(cx + unit * dx + unit * 0.08f, hatY + unit * 0.03f)
                             close()
                         }
                         scope.drawPath(spike, item.primaryColor)
@@ -143,13 +306,23 @@ object SignatureItemDrawer {
                 }
             }
 
+            // Variant 3: 게 껍데기 머리띠 등 특화 처리 + 고급 베레모/모자
+            v == 3 && owner == SumikkoCharacterId.CHIIKAWA -> {
+                // 게 껍데기 핑크 머리띠 (아치 머리띠 + 귀여운 빨간 꽃게 집게!)
+                drawHeadbandArch(scope, cx, cy, unit, item.primaryColor)
+                listOf(-1f, 1f).forEach { dir ->
+                    scope.drawCircle(item.primaryColor, unit * 0.085f, Offset(cx + dir * unit * 0.18f, cy - unit * 0.47f))
+                    scope.drawCircle(SumikkoBrown, unit * 0.085f, Offset(cx + dir * unit * 0.18f, cy - unit * 0.47f), style = Stroke(unit * 0.02f))
+                }
+            }
+
             // Variant 3 & 4: E등급 고급 베레모/리본/우산모자/털모자
             v == 3 || v == 4 -> {
-                scope.drawOval(item.primaryColor, Offset(cx - unit * 0.34f, hatY - unit * 0.12f), Size(unit * 0.68f, unit * 0.24f))
-                scope.drawOval(SumikkoBrown, Offset(cx - unit * 0.34f, hatY - unit * 0.12f), Size(unit * 0.68f, unit * 0.24f), style = outline)
+                scope.drawOval(item.primaryColor, Offset(cx - unit * 0.34f, hatY - unit * 0.11f), Size(unit * 0.68f, unit * 0.22f))
+                scope.drawOval(SumikkoBrown, Offset(cx - unit * 0.34f, hatY - unit * 0.11f), Size(unit * 0.68f, unit * 0.22f), style = outline)
                 // Top pom-pom or jewel accent
-                scope.drawCircle(item.secondaryColor, unit * 0.095f, Offset(cx, hatY - unit * 0.15f))
-                scope.drawCircle(SumikkoBrown, unit * 0.095f, Offset(cx, hatY - unit * 0.15f), style = Stroke(unit * 0.022f))
+                scope.drawCircle(item.secondaryColor, unit * 0.09f, Offset(cx, hatY - unit * 0.14f))
+                scope.drawCircle(SumikkoBrown, unit * 0.09f, Offset(cx, hatY - unit * 0.14f), style = Stroke(unit * 0.022f))
                 if (v == 4) {
                     scope.drawCircle(Color.White, unit * 0.032f, Offset(cx - unit * 0.16f, hatY))
                     scope.drawCircle(Color.White, unit * 0.032f, Offset(cx + unit * 0.16f, hatY))
@@ -402,7 +575,13 @@ object SignatureItemDrawer {
         val cy = h / 2f
         val u = scope.size.minDimension
         when (category) {
-            ItemCategory.HAT -> drawHat(scope, itemId, cx, cy + u * 0.44f, u * 0.95f)
+            ItemCategory.HAT -> {
+                val item = ShopCatalog.itemById(itemId)
+                val v = variantOf(itemId)
+                val isForeheadBand = v == 1 && (item?.signatureCharacterId == SumikkoCharacterId.CHIIKAWA || item?.signatureCharacterId == SumikkoCharacterId.RAKKO)
+                val yOffset = if (isForeheadBand) u * 0.28f else u * 0.39f
+                drawHat(scope, itemId, cx, cy + yOffset, u * 0.95f)
+            }
             ItemCategory.FACE -> {
                 scope.drawCircle(Color(0xFFFFFDF7), u * 0.42f, Offset(cx, cy))
                 drawFace(scope, itemId, cx, cy + u * 0.14f, u * 0.95f)
