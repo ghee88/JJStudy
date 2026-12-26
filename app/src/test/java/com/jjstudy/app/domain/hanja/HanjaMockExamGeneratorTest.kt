@@ -62,4 +62,21 @@ class HanjaMockExamGeneratorTest {
             assertEquals("Section plan total mismatch for ${grade.label}", grade.mockQuestionCount, total)
         }
     }
+
+    @Test
+    fun `grade 5B matches official Daehan Geomjeonghoe 1-50 structure`() {
+        val questions = HanjaMockExamGenerator.generate(sampleEntries, HanjaGrade.GRADE_5B, Random(42))
+        assertEquals(50, questions.size)
+        // 1~10: 훈음, 11~20: 한자, 21~26: 물음, 27~31: 어휘독음, 32~34: 어휘뜻, 35~38: 낱말한자, 39~44: 밑줄독음, 45~50: 밑줄한자
+        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.MEANING_SOUND, questions[0].type)
+        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.FIND_HANJA, questions[10].type)
+        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.GENERAL_QUESTION, questions[20].type)
+        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.VOCAB_READING, questions[26].type)
+        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.VOCAB_MEANING, questions[31].type)
+        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.WORD_TO_HANJA, questions[34].type)
+        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.SENTENCE_READING, questions[38].type)
+        assertEquals(com.jjstudy.app.domain.model.HanjaMockQuestionType.SENTENCE_TO_HANJA, questions[44].type)
+        assertTrue(questions[38].hasSentence)
+        assertTrue(questions[44].hasSentence)
+    }
 }

@@ -54,43 +54,52 @@ data class HanjaQuestion(
 )
 
 /**
- * 대한검정회 한자급수자격검정시험 공식 출제 유형 (8급~3급, 객관식 4지선다).
+ * 대한검정회 한자급수자격검정시험 공식 8대 출제 섹션 (8급~3급, 객관식 4지선다).
+ * 예) 준5급 공식 구성 (총 50문항):
+ *  1~10번: 한자의 훈음으로 바른 것을 고르시오
+ * 11~20번: 훈음에 맞는 한자를 고르시오
+ * 21~26번: 물음에 알맞은 답을 고르시오 (획수/부수/반의자/유의자/같은음)
+ * 27~31번: 어휘의 독음이 바른 것을 고르시오
+ * 32~34번: 어휘의 뜻으로 알맞은 것을 고르시오
+ * 35~38번: 낱말을 한자로 바르게 쓴 것을 고르시오
+ * 39~44번: 밑줄 친 어휘의 알맞은 독음을 고르시오
+ * 45~50번: 밑줄 친 부분을 한자로 바르게 쓴 것을 고르시오
  */
 enum class HanjaMockQuestionType(
     val badge: String,
     val instruction: String
 ) {
     MEANING_SOUND(
-        badge = "훈음 알기",
-        instruction = "다음 한자의 뜻과 음으로 알맞은 것은?"
+        badge = "훈음 고르기",
+        instruction = "한자의 훈음으로 바른 것을 고르시오."
     ),
     FIND_HANJA(
         badge = "한자 찾기",
-        instruction = "다음 뜻과 음에 알맞은 한자는?"
+        instruction = "훈음에 맞는 한자를 고르시오."
     ),
-    COMPOUND_READING(
-        badge = "한자어 독음",
-        instruction = "다음 한자어의 독음(읽기)으로 알맞은 것은?"
+    GENERAL_QUESTION(
+        badge = "물음 답하기",
+        instruction = "물음에 알맞은 답을 고르시오."
     ),
-    STROKE_COUNT(
-        badge = "총 획수",
-        instruction = "다음 한자의 총 획수로 알맞은 것은?"
+    VOCAB_READING(
+        badge = "어휘 독음",
+        instruction = "어휘의 독음이 바른 것을 고르시오."
     ),
-    SAME_RADICAL(
-        badge = "같은 부수",
-        instruction = "다음 한자와 부수가 같은 한자는?"
+    VOCAB_MEANING(
+        badge = "어휘 뜻",
+        instruction = "어휘의 뜻으로 알맞은 것을 고르시오."
     ),
-    SAME_SOUND(
-        badge = "같은 음",
-        instruction = "다음 한자와 음(소리)이 같은 한자는?"
+    WORD_TO_HANJA(
+        badge = "낱말→한자",
+        instruction = "낱말을 한자로 바르게 쓴 것을 고르시오."
     ),
-    ANTONYM(
-        badge = "반의자",
-        instruction = "다음 한자와 뜻이 반대(반의자)인 한자는?"
+    SENTENCE_READING(
+        badge = "밑줄 독음",
+        instruction = "밑줄 친 어휘의 알맞은 독음을 고르시오."
     ),
-    SYNONYM(
-        badge = "유의자",
-        instruction = "다음 한자와 뜻이 비슷한(유의자) 한자는?"
+    SENTENCE_TO_HANJA(
+        badge = "밑줄→한자",
+        instruction = "밑줄 친 부분을 한자로 바르게 쓴 것을 고르시오."
     )
 }
 
@@ -102,15 +111,24 @@ data class HanjaMockSectionPlan(
 data class HanjaMockQuestion(
     val index: Int,
     val type: HanjaMockQuestionType,
-    /** 문제 카드 중앙에 크게 표시되는 제시어 (한자 1자 / 뜻·음 / 2자 한자어 등) */
+    /** 문제 지시문 (null이면 type.instruction 사용) */
+    val customInstruction: String? = null,
+    /** 문제 카드 중앙 제시어 (단독 한자 / 훈음 / 한자어 / 한글 낱말) */
     val promptMain: String,
-    /** 제시어 하단 보조 설명 (예: 부수 힌트 등, 없으면 null) */
+    /** 제시어 하단 보조 설명 (없으면 null) */
     val promptSub: String? = null,
+    /** 문장형 밑줄 문제일 때: [sentenceBefore] + <u>[sentenceHighlight]</u> + [sentenceAfter] */
+    val sentenceBefore: String? = null,
+    val sentenceHighlight: String? = null,
+    val sentenceAfter: String? = null,
     /** 객관식 4지선다 보기 */
     val choices: List<String>,
     val correctChoiceIndex: Int,
-    /** 정답 해설 (채점 직후 표시) */
+    /** 정답 해설 */
     val explanation: String,
-    /** 한자 1자가 보기인 유형이면 큰 글씨(한자 전용)로 렌더링 */
+    /** 한자(1~2자)가 보기인 유형이면 크고 선명한 폰트로 표시 */
     val isHanjaChoice: Boolean = false
-)
+) {
+    val effectiveInstruction: String get() = customInstruction ?: type.instruction
+    val hasSentence: Boolean get() = sentenceHighlight != null
+}

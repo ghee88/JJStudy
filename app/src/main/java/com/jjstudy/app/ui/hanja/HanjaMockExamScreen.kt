@@ -34,8 +34,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jjstudy.app.data.hanja.HanjaRepository
@@ -344,42 +348,77 @@ fun HanjaMockExamScreen(
                             verticalArrangement = Arrangement.SpaceEvenly
                         ) {
                             Text(
-                                text = currentQuestion.type.instruction,
-                                fontSize = 16.sp,
+                                text = currentQuestion.effectiveInstruction,
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = palette.textPrimary,
                                 textAlign = TextAlign.Center
                             )
 
-                            val mainFontSize = when {
-                                currentQuestion.promptMain.length == 1 -> 88.sp
-                                currentQuestion.promptMain.length == 2 -> 64.sp
-                                else -> 32.sp
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(22.dp),
-                                color = palette.cardSoftBg,
-                                border = BorderStroke(1.5.dp, palette.border)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 32.dp, vertical = 18.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                            if (currentQuestion.hasSentence) {
+                                // 문장형 밑줄 문제 (39~50번): 실제 밑줄 + 강조 표시!
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = palette.cardSoftBg,
+                                    border = BorderStroke(1.5.dp, palette.border)
                                 ) {
+                                    val annotated = buildAnnotatedString {
+                                        append(currentQuestion.sentenceBefore.orEmpty())
+                                        withStyle(
+                                            SpanStyle(
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 23.sp,
+                                                color = palette.primaryButton,
+                                                textDecoration = TextDecoration.Underline
+                                            )
+                                        ) {
+                                            append(currentQuestion.sentenceHighlight.orEmpty())
+                                        }
+                                        append(currentQuestion.sentenceAfter.orEmpty())
+                                    }
                                     Text(
-                                        text = currentQuestion.promptMain,
-                                        fontSize = mainFontSize,
-                                        fontWeight = FontWeight.ExtraBold,
+                                        text = annotated,
+                                        fontSize = 19.sp,
+                                        lineHeight = 30.sp,
+                                        fontWeight = FontWeight.Bold,
                                         color = palette.textPrimary,
-                                        textAlign = TextAlign.Center
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 22.dp)
                                     )
-                                    if (currentQuestion.promptSub != null) {
-                                        Spacer(modifier = Modifier.height(4.dp))
+                                }
+                            } else {
+                                val mainFontSize = when {
+                                    currentQuestion.promptMain.length == 1 -> 84.sp
+                                    currentQuestion.promptMain.length == 2 -> 60.sp
+                                    else -> 30.sp
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(22.dp),
+                                    color = palette.cardSoftBg,
+                                    border = BorderStroke(1.5.dp, palette.border)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
                                         Text(
-                                            text = currentQuestion.promptSub,
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = palette.textSecondary
+                                            text = currentQuestion.promptMain,
+                                            fontSize = mainFontSize,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = palette.textPrimary,
+                                            textAlign = TextAlign.Center
                                         )
+                                        if (currentQuestion.promptSub != null) {
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                text = currentQuestion.promptSub,
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = palette.textSecondary,
+                                                textAlign = TextAlign.Center
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -465,12 +504,20 @@ fun HanjaMockExamScreen(
                                                 color = palette.textSecondary
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
+                                            val choiceFontSize = when {
+                                                currentQuestion.isHanjaChoice && choiceLabel.length == 1 -> 30.sp
+                                                currentQuestion.isHanjaChoice -> 24.sp
+                                                choiceLabel.length >= 10 -> 12.sp
+                                                choiceLabel.length >= 6 -> 14.sp
+                                                else -> 17.sp
+                                            }
                                             Text(
                                                 text = choiceLabel,
-                                                fontSize = if (currentQuestion.isHanjaChoice) 32.sp else 18.sp,
+                                                fontSize = choiceFontSize,
+                                                lineHeight = if (choiceFontSize <= 14.sp) 17.sp else 24.sp,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 color = palette.textPrimary,
-                                                maxLines = 2,
+                                                maxLines = 3,
                                                 textAlign = TextAlign.Center
                                             )
                                         }
